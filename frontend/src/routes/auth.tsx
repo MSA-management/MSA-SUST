@@ -1,12 +1,14 @@
-import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { toast } from "sonner";
-import { GraduationCap, Upload } from "lucide-react";
-import { useMsa } from "@/lib/msa-store";
-import { DEPARTMENTS, BATCHES, HOMETOWNS, SYLHET_LOCATIONS } from "@/lib/msa-data";
+import { GraduationCap, Loader2 } from "lucide-react";
+import { ApiError, fieldErrors } from "@/lib/api";
+import { useAuth, useLists, type User } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/msa/password-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -23,26 +25,26 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign In or Register — Mymensingh Student Association" },
       {
         name: "description",
-        content:
-          "Sign in to your association account or register as a student, alumni, or teacher member.",
+        content: "Sign in to your association account or register as a member.",
       },
-      { property: "og:title", content: "Sign In or Register — Mymensingh Student Association" },
-      { property: "og:description", content: "Join the association member network." },
     ],
   }),
   component: Auth,
 });
 
-function Auth() {
-  const { setSignedIn } = useMsa();
-  const navigate = useNavigate();
-  const [photo, setPhoto] = useState<string | null>(null);
+/** Where to go after signing in: a temporary password must be replaced first. */
+/** Staff land on their dashboard; members on their profile. */
+const nextPage = (user: User) =>
+  user.mustChangePassword ? "/change-password" : user.role === "member" ? "/profile" : "/manage";
 
-  const complete = (message: string) => {
-    setSignedIn(true);
-    toast.success(message);
-    navigate({ to: "/profile" });
-  };
+function Auth() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Already signed in: nothing to do here.
+  useEffect(() => {
+    if (user) navigate({ to: nextPage(user) });
+  }, [user, navigate]);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
@@ -56,7 +58,7 @@ function Auth() {
           <GraduationCap className="size-6" />
         </span>
         <div>
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
+          <h2 className="text-2xl font-semibold">
             One association.
             <br />
             Every batch, one directory.
@@ -66,7 +68,7 @@ function Auth() {
             living in Sylhet.
           </p>
         </div>
-        <p className="text-xs text-muted-foreground">Sylhet Chapter · 1,240+ verified members</p>
+        <p className="text-xs text-muted-foreground">Sylhet Chapter</p>
       </motion.aside>
 
       <motion.div
@@ -86,168 +88,253 @@ function Auth() {
           </TabsList>
 
           <TabsContent value="signin" className="mt-6">
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                complete("Signed in");
-              }}
-            >
-              <div className="space-y-1.5">
-                <Label htmlFor="s-email">Email</Label>
-                <Input id="s-email" type="email" required placeholder="you@msa.org.bd" className="rounded-xl" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="s-pass">Password</Label>
-                <Input id="s-pass" type="password" required placeholder="••••••••" className="rounded-xl" />
-              </div>
-              <Button type="submit" className="w-full rounded-xl">
-                Sign In
-              </Button>
-            </form>
+            <SignInForm onDone={(u) => navigate({ to: nextPage(u) })} />
           </TabsContent>
 
           <TabsContent value="register" className="mt-6">
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                complete("Registration submitted for review");
-              }}
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="r-name">Full name</Label>
-                  <Input id="r-name" required className="rounded-xl" placeholder="Tanvir Ahmed" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="r-email">Email</Label>
-                  <Input id="r-email" type="email" required className="rounded-xl" placeholder="you@example.com" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="r-pass">Password</Label>
-                  <Input id="r-pass" type="password" required className="rounded-xl" placeholder="••••••••" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="r-reg">Registration no</Label>
-                  <Input id="r-reg" required className="rounded-xl" placeholder="MSA-2019-1043" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Role</Label>
-                  <Select defaultValue="Student">
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {["Student", "Alumni", "Teacher"].map((r) => (
-                        <SelectItem key={r} value={r}>
-                          {r}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Department</Label>
-                  <Select defaultValue={DEPARTMENTS[0]!}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DEPARTMENTS.map((d) => (
-                        <SelectItem key={d} value={d}>
-                          {d}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Batch</Label>
-                  <Select defaultValue={BATCHES[0]!}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {BATCHES.map((b) => (
-                        <SelectItem key={b} value={b}>
-                          {b}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Hometown</Label>
-                  <Select defaultValue={HOMETOWNS[0]!}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {HOMETOWNS.map((h) => (
-                        <SelectItem key={h} value={h}>
-                          {h}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Sylhet location tag</Label>
-                  <Select defaultValue={SYLHET_LOCATIONS[0]!}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SYLHET_LOCATIONS.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {s}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="r-photo">Photo</Label>
-                <div className="flex items-center gap-4 rounded-2xl border border-dashed p-4">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt="Uploaded profile preview"
-                      className="size-16 rounded-xl object-cover"
-                    />
-                  ) : (
-                    <span className="grid size-16 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                      <Upload className="size-5" />
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <Input
-                      id="r-photo"
-                      type="file"
-                      accept="image/*"
-                      className="rounded-xl"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) setPhoto(URL.createObjectURL(file));
-                      }}
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Square JPG or PNG, up to 2MB.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Button type="submit" className="w-full rounded-xl">
-                Create account
-              </Button>
-            </form>
+            <RegisterForm onDone={(u) => navigate({ to: nextPage(u) })} />
           </TabsContent>
         </Tabs>
       </motion.div>
     </div>
+  );
+}
+
+function SignInForm({ onDone }: { onDone: (user: User) => void }) {
+  const { login } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setBusy(true);
+    setError(null);
+    try {
+      const user = await login(String(form.get("login")), String(form.get("password")));
+      toast.success(`Welcome back, ${user.fullName.split(" ")[0]}`);
+      onDone(user);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Sign in failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="space-y-4" onSubmit={submit}>
+      <Field id="s-login" label="Username or email">
+        <Input id="s-login" name="login" required autoComplete="username" className="rounded-xl" />
+      </Field>
+      <Field id="s-pass" label="Password">
+        <PasswordInput
+          id="s-pass"
+          name="password"
+          required
+          autoComplete="current-password"
+          placeholder="••••••••"
+          className="rounded-xl"
+        />
+      </Field>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <SubmitButton busy={busy}>Sign In</SubmitButton>
+      <p className="text-center text-sm">
+        <Link to="/forgot-password" className="text-brand-blue hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
+  const { register } = useAuth();
+  const lists = useLists();
+  const [departmentId, setDepartmentId] = useState("");
+  const [upazilaId, setUpazilaId] = useState("");
+  const [isGraduated, setIsGraduated] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const listsMissing =
+    lists.isSuccess && (lists.data.departments.length === 0 || lists.data.upazilas.length === 0);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const local: Record<string, string> = {};
+    if (!form.get("session")) local["session"] = "Choose your session";
+    if (!departmentId) local["departmentId"] = "Choose your department";
+    if (!upazilaId) local["upazilaId"] = "Choose your upazila";
+    if (form.get("password") !== form.get("confirmPassword")) {
+      local["confirmPassword"] = "Passwords do not match";
+    }
+    setErrors(local);
+    setFormError(null);
+    if (Object.keys(local).length) return;
+
+    setBusy(true);
+    try {
+      const user = await register({
+        fullName: String(form.get("fullName")),
+        username: String(form.get("username")),
+        email: String(form.get("email")),
+        session: String(form.get("session")),
+        departmentId: Number(departmentId),
+        upazilaId: Number(upazilaId),
+        isGraduated,
+        password: String(form.get("password")),
+        confirmPassword: String(form.get("confirmPassword")),
+      });
+      toast.success("Account created", { description: "Now complete your profile." });
+      onDone(user);
+    } catch (err) {
+      setErrors(fieldErrors(err));
+      setFormError(err instanceof ApiError ? err.message : "Registration failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (listsMissing) {
+    return (
+      <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+        Registration opens once an admin adds the department and upazila lists. Please check back
+        soon.
+      </p>
+    );
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={submit}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="r-name" label="Full name" error={errors["fullName"]}>
+          <Input id="r-name" name="fullName" required autoComplete="name" className="rounded-xl" />
+        </Field>
+        <Field id="r-username" label="Username" error={errors["username"]}>
+          <Input
+            id="r-username"
+            name="username"
+            required
+            minLength={3}
+            maxLength={30}
+            pattern="[a-zA-Z0-9_.]+"
+            title="Letters, numbers, dot and underscore"
+            autoComplete="username"
+            className="rounded-xl"
+          />
+        </Field>
+        <Field id="r-email" label="Email" error={errors["email"]}>
+          <Input
+            id="r-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            className="rounded-xl"
+          />
+        </Field>
+        <Field id="r-session" label="Session" error={errors["session"]}>
+          <Select name="session" required>
+            <SelectTrigger id="r-session" className="min-h-11 rounded-xl">
+              <SelectValue placeholder={lists.isPending ? "Loading…" : "Choose session"} />
+            </SelectTrigger>
+            <SelectContent>
+              {lists.data?.sessions.map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field id="r-dept" label="Department" error={errors["departmentId"]}>
+          <Select value={departmentId} onValueChange={setDepartmentId}>
+            <SelectTrigger id="r-dept" className="rounded-xl">
+              <SelectValue placeholder={lists.isPending ? "Loading…" : "Choose department"} />
+            </SelectTrigger>
+            <SelectContent>
+              {lists.data?.departments.map((d) => (
+                <SelectItem key={d.id} value={String(d.id)}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field id="r-upazila" label="Upazila" error={errors["upazilaId"]}>
+          <Select value={upazilaId} onValueChange={setUpazilaId}>
+            <SelectTrigger id="r-upazila" className="rounded-xl">
+              <SelectValue placeholder={lists.isPending ? "Loading…" : "Choose upazila"} />
+            </SelectTrigger>
+            <SelectContent>
+              {lists.data?.upazilas.map((u) => (
+                <SelectItem key={u.id} value={String(u.id)}>
+                  {u.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field id="r-pass" label="Password" error={errors["password"]}>
+          <PasswordInput
+            id="r-pass"
+            name="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            placeholder="At least 6 characters"
+            className="rounded-xl"
+          />
+        </Field>
+        <Field id="r-pass2" label="Confirm password" error={errors["confirmPassword"]}>
+          <PasswordInput
+            id="r-pass2"
+            name="confirmPassword"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            className="rounded-xl"
+          />
+        </Field>
+      </div>
+
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3">
+        <Checkbox checked={isGraduated} onCheckedChange={(v) => setIsGraduated(v === true)} />
+        <span className="text-sm">I have graduated (shows an Alumni tag)</span>
+      </label>
+
+      {formError && <p className="text-sm text-destructive">{formError}</p>}
+      <SubmitButton busy={busy}>Create account</SubmitButton>
+    </form>
+  );
+}
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <Button type="submit" disabled={busy} className="min-h-11 w-full rounded-xl">
+      {busy && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </Button>
   );
 }

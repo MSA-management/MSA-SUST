@@ -1,129 +1,114 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "motion/react";
-import { Bell, Moon, Sun, Menu, X, GraduationCap, UserRound, Check } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronDown, Monitor, Moon, Sun, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
-import { useMsa } from "@/lib/msa-store";
+import { NotificationBell } from "./notification-bell";
+import { missingProfileFields, useAuth } from "@/lib/auth";
+import { useTheme, type ThemePreference } from "@/lib/theme";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { avatarFor } from "@/lib/msa-data";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/directory", label: "Directory" },
   { to: "/events", label: "Events" },
-  { to: "/gallery", label: "Gallery" },
   { to: "/committee", label: "Committee" },
-  { to: "/contact", label: "Contact" },
 ] as const;
 
+/** Less-used pages, grouped under "More" so the bar stays light. Hidden while switched off. */
+const MORE = FEATURES.posts
+  ? ([
+      { to: "/achievements", label: "Achievements" },
+      { to: "/blogs", label: "Blogs" },
+    ] as const)
+  : [];
+
+const linkClass = "text-sm font-medium transition-colors";
+const active = { className: "text-brand-blue" };
+const inactive = { className: "text-muted-foreground hover:text-foreground" };
+
+/** The public navigation bar for visitors and members (staff get StaffShell instead). */
 export function SiteHeader() {
-  const { theme, toggleTheme, notifications, unread, markAllRead, signedIn } = useMsa();
+  const { user } = useAuth();
   const [mobile, setMobile] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const inMore = MORE.some((m) => pathname.startsWith(m.to)) || pathname.startsWith("/posts");
+  const isMember = user?.role === "member";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
-      <div className="glass mx-auto flex max-w-6xl items-center gap-3 rounded-2xl px-3 py-2.5 shadow-[0_10px_40px_-24px_var(--glow)] sm:px-4">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <GraduationCap className="size-5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-bold leading-tight tracking-tight">
-              Mymensingh Student Association
-            </span>
-            <span className="hidden text-[11px] text-muted-foreground sm:block">
-              Sylhet Chapter
-            </span>
-          </span>
+    <header className="sticky top-0 z-50 border-b bg-background">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <Link
+          to="/"
+          aria-label="Mymensingh Student Association, home"
+          className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm font-semibold leading-tight sm:shrink-0 sm:flex-nowrap sm:whitespace-nowrap sm:text-lg"
+        >
+          <span className="text-brand-blue">Mymensingh</span>
+          <span className="text-muted-foreground">Student</span>
+          <span className="text-brand-red">Association</span>
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 lg:flex">
+        <nav className="ml-auto hidden items-center gap-5 pl-4 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              activeProps={{ className: "bg-accent text-accent-foreground" }}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={active}
+              inactiveProps={inactive}
+              className={linkClass}
             >
               {item.label}
             </Link>
           ))}
+          {MORE.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  linkClass,
+                  "inline-flex items-center gap-1 outline-none",
+                  inMore ? "text-brand-blue" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                More <ChevronDown className="size-3.5" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                {MORE.map((m) => (
+                  <DropdownMenuItem key={m.to} asChild className="min-h-10">
+                    <Link to={m.to}>{m.label}</Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 lg:ml-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Toggle theme"
-            onClick={toggleTheme}
-            className="rounded-xl"
-          >
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </Button>
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-2">
+          <div className="hidden sm:block">
+            <ThemeMenu />
+          </div>
 
-          <Sheet onOpenChange={(o) => o && setTimeout(markAllRead, 1200)}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Notifications" className="relative rounded-xl">
-                <Bell className="size-4" />
-                <AnimatePresence>
-                  {unread > 0 && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      exit={{ scale: 0 }}
-                      transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                      className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
-                    >
-                      {unread}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </Button>
-            </SheetTrigger>
-            <SheetContent className="w-full border-l backdrop-blur-xl sm:max-w-sm">
-              <SheetHeader>
-                <SheetTitle>Notifications</SheetTitle>
-              </SheetHeader>
-              <div className="space-y-2 overflow-y-auto px-4 pb-6">
-                {notifications.map((n, i) => (
-                  <motion.div
-                    key={n.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.04, type: "spring", stiffness: 260, damping: 24 }}
-                    className={cn(
-                      "rounded-xl border p-3",
-                      n.read ? "bg-card/40" : "border-primary/40 bg-primary/5",
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold">{n.title}</p>
-                      {!n.read && <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />}
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{n.body}</p>
-                    <p className="mt-2 text-[11px] text-muted-foreground">{n.time}</p>
-                  </motion.div>
-                ))}
-                {notifications.length === 0 && (
-                  <p className="py-10 text-center text-sm text-muted-foreground">
-                    You're all caught up.
-                  </p>
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
+          <NotificationBell />
 
-          {signedIn ? (
-            <Button asChild variant="secondary" className="rounded-xl">
-              <Link to="/profile">
-                <UserRound className="size-4" /> Profile
-              </Link>
-            </Button>
+          {user ? (
+            <ProfileButton
+              photoUrl={user.photoUrl}
+              name={user.fullName}
+              incomplete={isMember && missingProfileFields(user).length > 0}
+            />
           ) : (
-            <Button asChild className="rounded-xl">
-              <Link to="/auth">Sign In</Link>
+            <Button asChild className="hidden rounded-md sm:inline-flex">
+              <Link to="/auth">Sign In / Sign Up</Link>
             </Button>
           )}
 
@@ -131,42 +116,124 @@ export function SiteHeader() {
             variant="ghost"
             size="icon"
             aria-label="Menu"
-            className="rounded-xl lg:hidden"
+            aria-expanded={mobile}
+            className="size-11 rounded-md lg:hidden"
             onClick={() => setMobile((m) => !m)}
           >
-            {mobile ? <X className="size-4" /> : <Menu className="size-4" />}
+            {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobile && (
-          <motion.nav
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="glass mx-auto mt-2 grid max-w-6xl gap-1 rounded-2xl p-2 lg:hidden"
-          >
+      {mobile && (
+        <nav className="border-t px-4 pb-4 lg:hidden">
+          <div className="mx-auto flex max-w-6xl flex-col pt-2">
             {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobile(false)}
-                activeOptions={{ exact: item.to === "/" }}
-                activeProps={{ className: "bg-accent text-accent-foreground" }}
-                className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium"
-              >
-                {item.label}
-                <Check className="size-3.5 opacity-0" />
-              </Link>
+              <MobileLink key={item.to} to={item.to} label={item.label} onClick={() => setMobile(false)} />
             ))}
-            <Badge variant="secondary" className="mx-3 my-1 w-fit">
-              Sylhet Chapter
-            </Badge>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+            {MORE.length > 0 && (
+              <p className="mt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">More</p>
+            )}
+            {MORE.map((item) => (
+              <MobileLink key={item.to} to={item.to} label={item.label} onClick={() => setMobile(false)} />
+            ))}
+            <div className="flex items-center justify-between pt-2 sm:hidden">
+              <ThemeMenu />
+              {!user && (
+                <Button asChild className="rounded-md">
+                  <Link to="/auth" onClick={() => setMobile(false)}>
+                    Sign In / Sign Up
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        </nav>
+      )}
     </header>
+  );
+}
+
+function MobileLink({ to, label, onClick }: { to: (typeof NAV | typeof MORE)[number]["to"]; label: string; onClick: () => void }) {
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      activeOptions={{ exact: to === "/" }}
+      activeProps={{ className: "text-brand-blue" }}
+      inactiveProps={{ className: "text-muted-foreground" }}
+      className="flex min-h-11 items-center text-sm font-medium"
+    >
+      {label}
+    </Link>
+  );
+}
+
+/**
+ * Link to the member's profile. A dashed ring around the photo means the profile is
+ * incomplete (photo, bio, profession or address missing); it disappears once complete.
+ */
+function ProfileButton({
+  photoUrl,
+  name,
+  incomplete,
+}: {
+  photoUrl: string | null;
+  name: string;
+  incomplete: boolean;
+}) {
+  return (
+    <Link
+      to="/profile"
+      aria-label={incomplete ? "Your profile (incomplete)" : "Your profile"}
+      title={incomplete ? "Complete your profile" : "Your profile"}
+      className="grid size-11 place-items-center rounded-full"
+    >
+      <span
+        className={cn(
+          "grid size-10 place-items-center rounded-full p-0.5",
+          incomplete && "border-2 border-dashed border-primary",
+        )}
+      >
+        <img
+          src={photoUrl ?? avatarFor(name)}
+          alt=""
+          className="size-full rounded-full bg-secondary object-cover"
+        />
+      </span>
+    </Link>
+  );
+}
+
+const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+];
+
+/** Light / Dark / System picker. The icon shows what is on screen now. */
+export function ThemeMenu() {
+  const { preference, resolved, setPreference } = useTheme();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Theme" className="size-11 rounded-md">
+          {resolved === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={preference}
+          onValueChange={(v) => setPreference(v as ThemePreference)}
+        >
+          {THEME_OPTIONS.map((o) => (
+            <DropdownMenuRadioItem key={o.value} value={o.value} className="min-h-10 gap-2">
+              <o.icon className="size-4" /> {o.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

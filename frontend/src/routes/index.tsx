@@ -1,10 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useInView } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Users, HeartHandshake, CalendarDays, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import {
+  ArrowRight,
+  Users,
+  Handshake,
+  HeartHandshake,
+  CalendarDays,
+  Landmark,
+  MapPin,
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import heroImage from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,7 +24,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Connecting alumni, teachers, and students of Mymensingh in Sylhet. Explore the member directory, events, gallery, and executive committee.",
+          "Connecting alumni, teachers, and students of Mymensingh in Sylhet. Explore the member directory, events, and executive committee.",
       },
       { property: "og:title", content: "Mymensingh Student Association — Sylhet Chapter" },
       {
@@ -25,21 +36,21 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const PROGRAMS = [
+const OFFERINGS = [
   {
-    icon: Users,
-    title: "Annual Reunions",
-    body: "Yearly gatherings that bring every batch back together for one evening in Sylhet.",
+    icon: Handshake,
+    title: "Networking",
+    body: "Connect with fellow students and alumni from Mymensingh across universities and industries.",
   },
   {
     icon: HeartHandshake,
-    title: "Mentorship Network",
-    body: "Alumni pair up with current students for career guidance, referrals, and mock interviews.",
+    title: "Mentorship",
+    body: "Get guidance from seniors and professionals who've walked the same path before you.",
   },
   {
-    icon: Sparkles,
-    title: "Student Support Fund",
-    body: "Need-based scholarships, exam kits, and emergency support for members far from home.",
+    icon: CalendarDays,
+    title: "Events & Reunions",
+    body: "Join reunions, workshops, and gatherings that keep the community connected year-round.",
   },
 ];
 
@@ -69,90 +80,196 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   );
 }
 
+type HomeSummary = {
+  stats: { members: number; eventsHeld: number; currentCommittee: string | null };
+  upcomingEvents: {
+    id: number;
+    title: string;
+    startsAt: string;
+    endsAt: string;
+    venue: string;
+    coverUrl: string | null;
+  }[];
+};
+
 function Index() {
+  const { user } = useAuth();
+  const home = useQuery({
+    queryKey: ["home"],
+    queryFn: () => api<HomeSummary>("/home"),
+    staleTime: 60_000,
+  });
+
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="relative overflow-hidden rounded-3xl border">
-        <img
-          src={heroImage}
-          alt="Members of the Mymensingh Student Association gathered at an auditorium event"
-          width={1600}
-          height={1000}
-          className="h-[26rem] w-full object-cover object-top sm:h-[32rem]"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/80 to-background/20" />
-        <div className="absolute inset-0 flex items-end p-6 sm:p-12">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 120, damping: 20 }}
-            className="max-w-2xl"
-          >
-            <Badge variant="secondary" className="mb-4 rounded-full">
-              Sylhet Chapter · Est. 1998
-            </Badge>
-            <h1 className="text-gradient text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-              Uniting Generations, Unlocking Legacies
-            </h1>
-            <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
-              A sanctuary where Mymensingh roots blossom on Sylhet soil. Step into a living
-              directory, relive captured moments, track upcoming gatherings, and connect with the
-              stewards of our story.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="rounded-xl">
-                <Link to="/directory">
-                  Explore Directory <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl">
-                <Link to="/auth">Join Association</Link>
-              </Button>
-            </div>
-          </motion.div>
+    <div className="-mt-8 sm:-mt-10">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+        <div className="flex flex-col items-start gap-5">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+            Mymensingh Student Association
+          </h1>
+          <p className="max-w-md text-base text-muted-foreground">
+            A community connecting students and alumni from Mymensingh across institutions, built
+            on mentorship, shared roots, and support that lasts beyond graduation.
+          </p>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link
+              to="/directory"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-input px-6 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-brand-blue hover:text-brand-blue hover:shadow-sm"
+            >
+              Explore Directory
+            </Link>
+            {!user && (
+              <Link
+                to="/auth"
+                className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-all hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md"
+              >
+                Join Association
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
+          <img
+            src={heroImage}
+            alt="Members of the Mymensingh Student Association gathered together"
+            width={1600}
+            height={1000}
+            className="size-full object-cover"
+          />
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-bold tracking-tight">Program highlights</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          What the association runs for its members each year.
-        </p>
+      <section className="border-t">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+          <h2 className="mb-6 text-center text-2xl font-semibold">Who we are</h2>
+          <div className="rounded-lg border bg-muted/60 p-6 sm:p-8">
+            <p className="text-center text-base leading-relaxed text-muted-foreground">
+              The Mymensingh Student Association is a non-profit community bringing together
+              students and alumni who trace their roots to Mymensingh. We help members stay
+              connected, support each other academically and professionally, and give back to our
+              home district through mentorship, scholarships, and shared opportunity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 px-4 py-16 sm:grid-cols-3 sm:px-6">
+          <Stat icon={Users} label="Members">
+            {home.data ? <Counter to={home.data.stats.members} /> : "–"}
+          </Stat>
+          <Stat icon={CalendarDays} label="Events held">
+            {home.data ? <Counter to={home.data.stats.eventsHeld} /> : "–"}
+          </Stat>
+          <Stat icon={Landmark} label="Current committee">
+            {home.data ? (home.data.stats.currentCommittee ?? "Not announced") : "–"}
+          </Stat>
+        </div>
+      </section>
+
+      <section className="border-t">
+        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+          <h2 className="mb-10 text-center text-2xl font-semibold">What we do</h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {OFFERINGS.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="group card-hover rounded-lg border p-6">
+                <div className="flex size-10 items-center justify-center rounded-md bg-brand-blue/10 text-brand-blue transition-colors group-hover:bg-brand-blue group-hover:text-white">
+                  <Icon className="size-[18px]" />
+                </div>
+                <h3 className="mt-4 text-sm font-medium">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <UpcomingEvents events={home.data?.upcomingEvents} loading={home.isPending} />
+    </div>
+  );
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof Users;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-lg border py-8 text-center">
+      <Icon className="size-[22px] text-brand-blue" />
+      <p className="text-3xl font-semibold">{children}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+/** The next 3 published events (or ones still running). */
+function UpcomingEvents({
+  events,
+  loading,
+}: {
+  events: HomeSummary["upcomingEvents"] | undefined;
+  loading: boolean;
+}) {
+  return (
+    <section className="border-t">
+      <div className="mx-auto max-w-5xl px-4 pt-16 sm:px-6">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold">Upcoming events</h2>
+          <p className="mt-2 text-sm text-muted-foreground">The next gatherings on the calendar.</p>
+        </div>
+        <Button asChild variant="ghost" className="min-h-11 shrink-0 rounded-md">
+          <Link to="/events">
+            All events <ArrowRight className="size-4" />
+          </Link>
+        </Button>
+      </div>
+
+      {loading ? (
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {PROGRAMS.map((p, i) => (
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-36 animate-pulse rounded-2xl border bg-card" />
+          ))}
+        </div>
+      ) : !events?.length ? (
+        <p className="mt-6 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          No upcoming events yet. Check back soon.
+        </p>
+      ) : (
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {events.map((e, i) => (
             <motion.article
-              key={p.title}
+              key={e.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ delay: i * 0.08, type: "spring", stiffness: 200, damping: 22 }}
-              className="card-hover rounded-2xl border bg-card p-6"
+              className="card-hover overflow-hidden rounded-lg border bg-card"
             >
-              <span className="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground">
-                <p.icon className="size-5" />
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+              {e.coverUrl && (
+                <img src={e.coverUrl} alt="" className="h-32 w-full object-cover" loading="lazy" />
+              )}
+              <div className="p-5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                  {format(new Date(e.startsAt), "EEE, d MMM yyyy · h:mm a")}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug">{e.title}</h3>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <MapPin className="size-3.5 shrink-0" />{" "}
+                  <span className="truncate">{e.venue}</span>
+                </p>
+              </div>
             </motion.article>
           ))}
         </div>
-      </section>
-
-      <section className="mt-16 grid gap-4 rounded-3xl border bg-card p-8 sm:grid-cols-3">
-        {[
-          { label: "Total Members", value: 1240, icon: Users },
-          { label: "Alumni Network", value: 486, icon: HeartHandshake },
-          { label: "Events Hosted", value: 132, icon: CalendarDays },
-        ].map((s) => (
-          <div key={s.label} className="text-center">
-            <s.icon className="mx-auto size-5 text-primary" />
-            <p className="mt-3 text-4xl font-extrabold tracking-tight">
-              <Counter to={s.value} suffix="+" />
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
-          </div>
-        ))}
-      </section>
-    </div>
+      )}
+      </div>
+    </section>
   );
 }

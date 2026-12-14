@@ -10,17 +10,60 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as CommitteeRouteImport } from './routes/committee'
+import { Route as BlogsRouteImport } from './routes/blogs'
+import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as DirectoryRouteImport } from './routes/directory'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ManageRouteImport } from './routes/manage'
+import { Route as MyPostsRouteImport } from './routes/my-posts'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as CommitteeIndexRouteImport } from './routes/committee.index'
+import { Route as CommitteeNewRouteImport } from './routes/committee.new'
+import { Route as DirectoryIndexRouteImport } from './routes/directory.index'
+import { Route as DirectoryUsernameRouteImport } from './routes/directory.$username'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as EventsNewRouteImport } from './routes/events.new'
+import { Route as ManageIndexRouteImport } from './routes/manage.index'
+import { Route as ManageAdvisorsRouteImport } from './routes/manage.advisors'
+import { Route as ManageAnnouncementsRouteImport } from './routes/manage.announcements'
+import { Route as ManageApprovalsRouteImport } from './routes/manage.approvals'
+import { Route as ManageAuditRouteImport } from './routes/manage.audit'
+import { Route as ManageDemographicsRouteImport } from './routes/manage.demographics'
+import { Route as ManageListsRouteImport } from './routes/manage.lists'
+import { Route as ManagePasswordRequestsRouteImport } from './routes/manage.password-requests'
+import { Route as ManagePaymentsRouteImport } from './routes/manage.payments'
+import { Route as ManagePostsRouteImport } from './routes/manage.posts'
+import { Route as ManageStaffRouteImport } from './routes/manage.staff'
+import { Route as ManageUsersRouteImport } from './routes/manage.users'
+import { Route as PostsNewRouteImport } from './routes/posts.new'
+import { Route as CommitteeIdEditRouteImport } from './routes/committee.$id.edit'
+import { Route as EventsIdIndexRouteImport } from './routes/events.$id.index'
+import { Route as EventsIdBudgetRouteImport } from './routes/events.$id.budget'
+import { Route as EventsIdCheckinRouteImport } from './routes/events.$id.checkin'
+import { Route as EventsIdEditRouteImport } from './routes/events.$id.edit'
+import { Route as EventsIdRegistrantsRouteImport } from './routes/events.$id.registrants'
+import { Route as EventsIdSportsRouteImport } from './routes/events.$id.sports'
+import { Route as EventsIdTeamRouteImport } from './routes/events.$id.team'
+import { Route as PostsIdIndexRouteImport } from './routes/posts.$id.index'
+import { Route as PostsIdEditRouteImport } from './routes/posts.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AchievementsRoute = AchievementsRouteImport.update({
+  id: '/achievements',
+  path: '/achievements',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -28,9 +71,14 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CommitteeRoute = CommitteeRouteImport.update({
-  id: '/committee',
-  path: '/committee',
+const BlogsRoute = BlogsRouteImport.update({
+  id: '/blogs',
+  path: '/blogs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangePasswordRoute = ChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -38,19 +86,24 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DirectoryRoute = DirectoryRouteImport.update({
-  id: '/directory',
-  path: '/directory',
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
+const ManageRoute = ManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
+const MyPostsRoute = MyPostsRouteImport.update({
+  id: '/my-posts',
+  path: '/my-posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -58,80 +111,442 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommitteeIndexRoute = CommitteeIndexRouteImport.update({
+  id: '/committee/',
+  path: '/committee/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommitteeNewRoute = CommitteeNewRouteImport.update({
+  id: '/committee/new',
+  path: '/committee/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryIndexRoute = DirectoryIndexRouteImport.update({
+  id: '/directory/',
+  path: '/directory/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryUsernameRoute = DirectoryUsernameRouteImport.update({
+  id: '/directory/$username',
+  path: '/directory/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsNewRoute = EventsNewRouteImport.update({
+  id: '/events/new',
+  path: '/events/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManageIndexRoute = ManageIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageAdvisorsRoute = ManageAdvisorsRouteImport.update({
+  id: '/advisors',
+  path: '/advisors',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageAnnouncementsRoute = ManageAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageApprovalsRoute = ManageApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageAuditRoute = ManageAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageDemographicsRoute = ManageDemographicsRouteImport.update({
+  id: '/demographics',
+  path: '/demographics',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageListsRoute = ManageListsRouteImport.update({
+  id: '/lists',
+  path: '/lists',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManagePasswordRequestsRoute = ManagePasswordRequestsRouteImport.update({
+  id: '/password-requests',
+  path: '/password-requests',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManagePaymentsRoute = ManagePaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManagePostsRoute = ManagePostsRouteImport.update({
+  id: '/posts',
+  path: '/posts',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageStaffRoute = ManageStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => ManageRoute,
+} as any)
+const ManageUsersRoute = ManageUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => ManageRoute,
+} as any)
+const PostsNewRoute = PostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommitteeIdEditRoute = CommitteeIdEditRouteImport.update({
+  id: '/committee/$id/edit',
+  path: '/committee/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdIndexRoute = EventsIdIndexRouteImport.update({
+  id: '/events/$id/',
+  path: '/events/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdBudgetRoute = EventsIdBudgetRouteImport.update({
+  id: '/events/$id/budget',
+  path: '/events/$id/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdCheckinRoute = EventsIdCheckinRouteImport.update({
+  id: '/events/$id/checkin',
+  path: '/events/$id/checkin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdEditRoute = EventsIdEditRouteImport.update({
+  id: '/events/$id/edit',
+  path: '/events/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdRegistrantsRoute = EventsIdRegistrantsRouteImport.update({
+  id: '/events/$id/registrants',
+  path: '/events/$id/registrants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdSportsRoute = EventsIdSportsRouteImport.update({
+  id: '/events/$id/sports',
+  path: '/events/$id/sports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdTeamRoute = EventsIdTeamRouteImport.update({
+  id: '/events/$id/team',
+  path: '/events/$id/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostsIdIndexRoute = PostsIdIndexRouteImport.update({
+  id: '/posts/$id/',
+  path: '/posts/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostsIdEditRoute = PostsIdEditRouteImport.update({
+  id: '/posts/$id/edit',
+  path: '/posts/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/achievements': typeof AchievementsRoute
   '/auth': typeof AuthRoute
-  '/committee': typeof CommitteeRoute
+  '/blogs': typeof BlogsRoute
+  '/change-password': typeof ChangePasswordRoute
   '/contact': typeof ContactRoute
-  '/directory': typeof DirectoryRoute
-  '/events': typeof EventsRoute
-  '/gallery': typeof GalleryRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/manage': typeof ManageRouteWithChildren
+  '/my-posts': typeof MyPostsRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/committee/new': typeof CommitteeNewRoute
+  '/directory/$username': typeof DirectoryUsernameRoute
+  '/events/new': typeof EventsNewRoute
+  '/manage/advisors': typeof ManageAdvisorsRoute
+  '/manage/announcements': typeof ManageAnnouncementsRoute
+  '/manage/approvals': typeof ManageApprovalsRoute
+  '/manage/audit': typeof ManageAuditRoute
+  '/manage/demographics': typeof ManageDemographicsRoute
+  '/manage/lists': typeof ManageListsRoute
+  '/manage/password-requests': typeof ManagePasswordRequestsRoute
+  '/manage/payments': typeof ManagePaymentsRoute
+  '/manage/posts': typeof ManagePostsRoute
+  '/manage/staff': typeof ManageStaffRoute
+  '/manage/users': typeof ManageUsersRoute
+  '/posts/new': typeof PostsNewRoute
+  '/committee/': typeof CommitteeIndexRoute
+  '/directory/': typeof DirectoryIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/manage/': typeof ManageIndexRoute
+  '/committee/$id/edit': typeof CommitteeIdEditRoute
+  '/events/$id/budget': typeof EventsIdBudgetRoute
+  '/events/$id/checkin': typeof EventsIdCheckinRoute
+  '/events/$id/edit': typeof EventsIdEditRoute
+  '/events/$id/registrants': typeof EventsIdRegistrantsRoute
+  '/events/$id/sports': typeof EventsIdSportsRoute
+  '/events/$id/team': typeof EventsIdTeamRoute
+  '/posts/$id/edit': typeof PostsIdEditRoute
+  '/events/$id/': typeof EventsIdIndexRoute
+  '/posts/$id/': typeof PostsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/achievements': typeof AchievementsRoute
   '/auth': typeof AuthRoute
-  '/committee': typeof CommitteeRoute
+  '/blogs': typeof BlogsRoute
+  '/change-password': typeof ChangePasswordRoute
   '/contact': typeof ContactRoute
-  '/directory': typeof DirectoryRoute
-  '/events': typeof EventsRoute
-  '/gallery': typeof GalleryRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/my-posts': typeof MyPostsRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/committee/new': typeof CommitteeNewRoute
+  '/directory/$username': typeof DirectoryUsernameRoute
+  '/events/new': typeof EventsNewRoute
+  '/manage/advisors': typeof ManageAdvisorsRoute
+  '/manage/announcements': typeof ManageAnnouncementsRoute
+  '/manage/approvals': typeof ManageApprovalsRoute
+  '/manage/audit': typeof ManageAuditRoute
+  '/manage/demographics': typeof ManageDemographicsRoute
+  '/manage/lists': typeof ManageListsRoute
+  '/manage/password-requests': typeof ManagePasswordRequestsRoute
+  '/manage/payments': typeof ManagePaymentsRoute
+  '/manage/posts': typeof ManagePostsRoute
+  '/manage/staff': typeof ManageStaffRoute
+  '/manage/users': typeof ManageUsersRoute
+  '/posts/new': typeof PostsNewRoute
+  '/committee': typeof CommitteeIndexRoute
+  '/directory': typeof DirectoryIndexRoute
+  '/events': typeof EventsIndexRoute
+  '/manage': typeof ManageIndexRoute
+  '/committee/$id/edit': typeof CommitteeIdEditRoute
+  '/events/$id/budget': typeof EventsIdBudgetRoute
+  '/events/$id/checkin': typeof EventsIdCheckinRoute
+  '/events/$id/edit': typeof EventsIdEditRoute
+  '/events/$id/registrants': typeof EventsIdRegistrantsRoute
+  '/events/$id/sports': typeof EventsIdSportsRoute
+  '/events/$id/team': typeof EventsIdTeamRoute
+  '/posts/$id/edit': typeof PostsIdEditRoute
+  '/events/$id': typeof EventsIdIndexRoute
+  '/posts/$id': typeof PostsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/achievements': typeof AchievementsRoute
   '/auth': typeof AuthRoute
-  '/committee': typeof CommitteeRoute
+  '/blogs': typeof BlogsRoute
+  '/change-password': typeof ChangePasswordRoute
   '/contact': typeof ContactRoute
-  '/directory': typeof DirectoryRoute
-  '/events': typeof EventsRoute
-  '/gallery': typeof GalleryRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/manage': typeof ManageRouteWithChildren
+  '/my-posts': typeof MyPostsRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/committee/new': typeof CommitteeNewRoute
+  '/directory/$username': typeof DirectoryUsernameRoute
+  '/events/new': typeof EventsNewRoute
+  '/manage/advisors': typeof ManageAdvisorsRoute
+  '/manage/announcements': typeof ManageAnnouncementsRoute
+  '/manage/approvals': typeof ManageApprovalsRoute
+  '/manage/audit': typeof ManageAuditRoute
+  '/manage/demographics': typeof ManageDemographicsRoute
+  '/manage/lists': typeof ManageListsRoute
+  '/manage/password-requests': typeof ManagePasswordRequestsRoute
+  '/manage/payments': typeof ManagePaymentsRoute
+  '/manage/posts': typeof ManagePostsRoute
+  '/manage/staff': typeof ManageStaffRoute
+  '/manage/users': typeof ManageUsersRoute
+  '/posts/new': typeof PostsNewRoute
+  '/committee/': typeof CommitteeIndexRoute
+  '/directory/': typeof DirectoryIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/manage/': typeof ManageIndexRoute
+  '/committee/$id/edit': typeof CommitteeIdEditRoute
+  '/events/$id/budget': typeof EventsIdBudgetRoute
+  '/events/$id/checkin': typeof EventsIdCheckinRoute
+  '/events/$id/edit': typeof EventsIdEditRoute
+  '/events/$id/registrants': typeof EventsIdRegistrantsRoute
+  '/events/$id/sports': typeof EventsIdSportsRoute
+  '/events/$id/team': typeof EventsIdTeamRoute
+  '/posts/$id/edit': typeof PostsIdEditRoute
+  '/events/$id/': typeof EventsIdIndexRoute
+  '/posts/$id/': typeof PostsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/achievements'
     | '/auth'
-    | '/committee'
+    | '/blogs'
+    | '/change-password'
     | '/contact'
-    | '/directory'
-    | '/events'
-    | '/gallery'
+    | '/forgot-password'
+    | '/manage'
+    | '/my-posts'
+    | '/notifications'
     | '/profile'
+    | '/committee/new'
+    | '/directory/$username'
+    | '/events/new'
+    | '/manage/advisors'
+    | '/manage/announcements'
+    | '/manage/approvals'
+    | '/manage/audit'
+    | '/manage/demographics'
+    | '/manage/lists'
+    | '/manage/password-requests'
+    | '/manage/payments'
+    | '/manage/posts'
+    | '/manage/staff'
+    | '/manage/users'
+    | '/posts/new'
+    | '/committee/'
+    | '/directory/'
+    | '/events/'
+    | '/manage/'
+    | '/committee/$id/edit'
+    | '/events/$id/budget'
+    | '/events/$id/checkin'
+    | '/events/$id/edit'
+    | '/events/$id/registrants'
+    | '/events/$id/sports'
+    | '/events/$id/team'
+    | '/posts/$id/edit'
+    | '/events/$id/'
+    | '/posts/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/achievements'
     | '/auth'
-    | '/committee'
+    | '/blogs'
+    | '/change-password'
     | '/contact'
+    | '/forgot-password'
+    | '/my-posts'
+    | '/notifications'
+    | '/profile'
+    | '/committee/new'
+    | '/directory/$username'
+    | '/events/new'
+    | '/manage/advisors'
+    | '/manage/announcements'
+    | '/manage/approvals'
+    | '/manage/audit'
+    | '/manage/demographics'
+    | '/manage/lists'
+    | '/manage/password-requests'
+    | '/manage/payments'
+    | '/manage/posts'
+    | '/manage/staff'
+    | '/manage/users'
+    | '/posts/new'
+    | '/committee'
     | '/directory'
     | '/events'
-    | '/gallery'
-    | '/profile'
+    | '/manage'
+    | '/committee/$id/edit'
+    | '/events/$id/budget'
+    | '/events/$id/checkin'
+    | '/events/$id/edit'
+    | '/events/$id/registrants'
+    | '/events/$id/sports'
+    | '/events/$id/team'
+    | '/posts/$id/edit'
+    | '/events/$id'
+    | '/posts/$id'
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/achievements'
     | '/auth'
-    | '/committee'
+    | '/blogs'
+    | '/change-password'
     | '/contact'
-    | '/directory'
-    | '/events'
-    | '/gallery'
+    | '/forgot-password'
+    | '/manage'
+    | '/my-posts'
+    | '/notifications'
     | '/profile'
+    | '/committee/new'
+    | '/directory/$username'
+    | '/events/new'
+    | '/manage/advisors'
+    | '/manage/announcements'
+    | '/manage/approvals'
+    | '/manage/audit'
+    | '/manage/demographics'
+    | '/manage/lists'
+    | '/manage/password-requests'
+    | '/manage/payments'
+    | '/manage/posts'
+    | '/manage/staff'
+    | '/manage/users'
+    | '/posts/new'
+    | '/committee/'
+    | '/directory/'
+    | '/events/'
+    | '/manage/'
+    | '/committee/$id/edit'
+    | '/events/$id/budget'
+    | '/events/$id/checkin'
+    | '/events/$id/edit'
+    | '/events/$id/registrants'
+    | '/events/$id/sports'
+    | '/events/$id/team'
+    | '/posts/$id/edit'
+    | '/events/$id/'
+    | '/posts/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AchievementsRoute: typeof AchievementsRoute
   AuthRoute: typeof AuthRoute
-  CommitteeRoute: typeof CommitteeRoute
+  BlogsRoute: typeof BlogsRoute
+  ChangePasswordRoute: typeof ChangePasswordRoute
   ContactRoute: typeof ContactRoute
-  DirectoryRoute: typeof DirectoryRoute
-  EventsRoute: typeof EventsRoute
-  GalleryRoute: typeof GalleryRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  ManageRoute: typeof ManageRouteWithChildren
+  MyPostsRoute: typeof MyPostsRoute
+  NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
+  CommitteeNewRoute: typeof CommitteeNewRoute
+  DirectoryUsernameRoute: typeof DirectoryUsernameRoute
+  EventsNewRoute: typeof EventsNewRoute
+  PostsNewRoute: typeof PostsNewRoute
+  CommitteeIndexRoute: typeof CommitteeIndexRoute
+  DirectoryIndexRoute: typeof DirectoryIndexRoute
+  EventsIndexRoute: typeof EventsIndexRoute
+  CommitteeIdEditRoute: typeof CommitteeIdEditRoute
+  EventsIdBudgetRoute: typeof EventsIdBudgetRoute
+  EventsIdCheckinRoute: typeof EventsIdCheckinRoute
+  EventsIdEditRoute: typeof EventsIdEditRoute
+  EventsIdRegistrantsRoute: typeof EventsIdRegistrantsRoute
+  EventsIdSportsRoute: typeof EventsIdSportsRoute
+  EventsIdTeamRoute: typeof EventsIdTeamRoute
+  PostsIdEditRoute: typeof PostsIdEditRoute
+  EventsIdIndexRoute: typeof EventsIdIndexRoute
+  PostsIdIndexRoute: typeof PostsIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,6 +558,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/achievements': {
+      id: '/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AchievementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -150,11 +579,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/committee': {
-      id: '/committee'
-      path: '/committee'
-      fullPath: '/committee'
-      preLoaderRoute: typeof CommitteeRouteImport
+    '/blogs': {
+      id: '/blogs'
+      path: '/blogs'
+      fullPath: '/blogs'
+      preLoaderRoute: typeof BlogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/change-password': {
+      id: '/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof ChangePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -164,25 +600,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/directory': {
-      id: '/directory'
-      path: '/directory'
-      fullPath: '/directory'
-      preLoaderRoute: typeof DirectoryRouteImport
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
+    '/manage': {
+      id: '/manage'
+      path: '/manage'
+      fullPath: '/manage'
+      preLoaderRoute: typeof ManageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
+    '/my-posts': {
+      id: '/my-posts'
+      path: '/my-posts'
+      fullPath: '/my-posts'
+      preLoaderRoute: typeof MyPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -192,18 +635,275 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/committee/': {
+      id: '/committee/'
+      path: '/committee'
+      fullPath: '/committee/'
+      preLoaderRoute: typeof CommitteeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/committee/new': {
+      id: '/committee/new'
+      path: '/committee/new'
+      fullPath: '/committee/new'
+      preLoaderRoute: typeof CommitteeNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory/': {
+      id: '/directory/'
+      path: '/directory'
+      fullPath: '/directory/'
+      preLoaderRoute: typeof DirectoryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory/$username': {
+      id: '/directory/$username'
+      path: '/directory/$username'
+      fullPath: '/directory/$username'
+      preLoaderRoute: typeof DirectoryUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/new': {
+      id: '/events/new'
+      path: '/events/new'
+      fullPath: '/events/new'
+      preLoaderRoute: typeof EventsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage/': {
+      id: '/manage/'
+      path: '/'
+      fullPath: '/manage/'
+      preLoaderRoute: typeof ManageIndexRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/advisors': {
+      id: '/manage/advisors'
+      path: '/advisors'
+      fullPath: '/manage/advisors'
+      preLoaderRoute: typeof ManageAdvisorsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/announcements': {
+      id: '/manage/announcements'
+      path: '/announcements'
+      fullPath: '/manage/announcements'
+      preLoaderRoute: typeof ManageAnnouncementsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/approvals': {
+      id: '/manage/approvals'
+      path: '/approvals'
+      fullPath: '/manage/approvals'
+      preLoaderRoute: typeof ManageApprovalsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/audit': {
+      id: '/manage/audit'
+      path: '/audit'
+      fullPath: '/manage/audit'
+      preLoaderRoute: typeof ManageAuditRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/demographics': {
+      id: '/manage/demographics'
+      path: '/demographics'
+      fullPath: '/manage/demographics'
+      preLoaderRoute: typeof ManageDemographicsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/lists': {
+      id: '/manage/lists'
+      path: '/lists'
+      fullPath: '/manage/lists'
+      preLoaderRoute: typeof ManageListsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/password-requests': {
+      id: '/manage/password-requests'
+      path: '/password-requests'
+      fullPath: '/manage/password-requests'
+      preLoaderRoute: typeof ManagePasswordRequestsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/payments': {
+      id: '/manage/payments'
+      path: '/payments'
+      fullPath: '/manage/payments'
+      preLoaderRoute: typeof ManagePaymentsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/posts': {
+      id: '/manage/posts'
+      path: '/posts'
+      fullPath: '/manage/posts'
+      preLoaderRoute: typeof ManagePostsRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/staff': {
+      id: '/manage/staff'
+      path: '/staff'
+      fullPath: '/manage/staff'
+      preLoaderRoute: typeof ManageStaffRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/manage/users': {
+      id: '/manage/users'
+      path: '/users'
+      fullPath: '/manage/users'
+      preLoaderRoute: typeof ManageUsersRouteImport
+      parentRoute: typeof ManageRoute
+    }
+    '/posts/new': {
+      id: '/posts/new'
+      path: '/posts/new'
+      fullPath: '/posts/new'
+      preLoaderRoute: typeof PostsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/committee/$id/edit': {
+      id: '/committee/$id/edit'
+      path: '/committee/$id/edit'
+      fullPath: '/committee/$id/edit'
+      preLoaderRoute: typeof CommitteeIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/': {
+      id: '/events/$id/'
+      path: '/events/$id'
+      fullPath: '/events/$id/'
+      preLoaderRoute: typeof EventsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/budget': {
+      id: '/events/$id/budget'
+      path: '/events/$id/budget'
+      fullPath: '/events/$id/budget'
+      preLoaderRoute: typeof EventsIdBudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/checkin': {
+      id: '/events/$id/checkin'
+      path: '/events/$id/checkin'
+      fullPath: '/events/$id/checkin'
+      preLoaderRoute: typeof EventsIdCheckinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/edit': {
+      id: '/events/$id/edit'
+      path: '/events/$id/edit'
+      fullPath: '/events/$id/edit'
+      preLoaderRoute: typeof EventsIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/registrants': {
+      id: '/events/$id/registrants'
+      path: '/events/$id/registrants'
+      fullPath: '/events/$id/registrants'
+      preLoaderRoute: typeof EventsIdRegistrantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/sports': {
+      id: '/events/$id/sports'
+      path: '/events/$id/sports'
+      fullPath: '/events/$id/sports'
+      preLoaderRoute: typeof EventsIdSportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id/team': {
+      id: '/events/$id/team'
+      path: '/events/$id/team'
+      fullPath: '/events/$id/team'
+      preLoaderRoute: typeof EventsIdTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posts/$id/': {
+      id: '/posts/$id/'
+      path: '/posts/$id'
+      fullPath: '/posts/$id/'
+      preLoaderRoute: typeof PostsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posts/$id/edit': {
+      id: '/posts/$id/edit'
+      path: '/posts/$id/edit'
+      fullPath: '/posts/$id/edit'
+      preLoaderRoute: typeof PostsIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface ManageRouteChildren {
+  ManageAdvisorsRoute: typeof ManageAdvisorsRoute
+  ManageAnnouncementsRoute: typeof ManageAnnouncementsRoute
+  ManageApprovalsRoute: typeof ManageApprovalsRoute
+  ManageAuditRoute: typeof ManageAuditRoute
+  ManageDemographicsRoute: typeof ManageDemographicsRoute
+  ManageListsRoute: typeof ManageListsRoute
+  ManagePasswordRequestsRoute: typeof ManagePasswordRequestsRoute
+  ManagePaymentsRoute: typeof ManagePaymentsRoute
+  ManagePostsRoute: typeof ManagePostsRoute
+  ManageStaffRoute: typeof ManageStaffRoute
+  ManageUsersRoute: typeof ManageUsersRoute
+  ManageIndexRoute: typeof ManageIndexRoute
+}
+
+const ManageRouteChildren: ManageRouteChildren = {
+  ManageAdvisorsRoute: ManageAdvisorsRoute,
+  ManageAnnouncementsRoute: ManageAnnouncementsRoute,
+  ManageApprovalsRoute: ManageApprovalsRoute,
+  ManageAuditRoute: ManageAuditRoute,
+  ManageDemographicsRoute: ManageDemographicsRoute,
+  ManageListsRoute: ManageListsRoute,
+  ManagePasswordRequestsRoute: ManagePasswordRequestsRoute,
+  ManagePaymentsRoute: ManagePaymentsRoute,
+  ManagePostsRoute: ManagePostsRoute,
+  ManageStaffRoute: ManageStaffRoute,
+  ManageUsersRoute: ManageUsersRoute,
+  ManageIndexRoute: ManageIndexRoute,
+}
+
+const ManageRouteWithChildren =
+  ManageRoute._addFileChildren(ManageRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AchievementsRoute: AchievementsRoute,
   AuthRoute: AuthRoute,
-  CommitteeRoute: CommitteeRoute,
+  BlogsRoute: BlogsRoute,
+  ChangePasswordRoute: ChangePasswordRoute,
   ContactRoute: ContactRoute,
-  DirectoryRoute: DirectoryRoute,
-  EventsRoute: EventsRoute,
-  GalleryRoute: GalleryRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  ManageRoute: ManageRouteWithChildren,
+  MyPostsRoute: MyPostsRoute,
+  NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
+  CommitteeNewRoute: CommitteeNewRoute,
+  DirectoryUsernameRoute: DirectoryUsernameRoute,
+  EventsNewRoute: EventsNewRoute,
+  PostsNewRoute: PostsNewRoute,
+  CommitteeIndexRoute: CommitteeIndexRoute,
+  DirectoryIndexRoute: DirectoryIndexRoute,
+  EventsIndexRoute: EventsIndexRoute,
+  CommitteeIdEditRoute: CommitteeIdEditRoute,
+  EventsIdBudgetRoute: EventsIdBudgetRoute,
+  EventsIdCheckinRoute: EventsIdCheckinRoute,
+  EventsIdEditRoute: EventsIdEditRoute,
+  EventsIdRegistrantsRoute: EventsIdRegistrantsRoute,
+  EventsIdSportsRoute: EventsIdSportsRoute,
+  EventsIdTeamRoute: EventsIdTeamRoute,
+  PostsIdEditRoute: PostsIdEditRoute,
+  EventsIdIndexRoute: EventsIdIndexRoute,
+  PostsIdIndexRoute: PostsIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

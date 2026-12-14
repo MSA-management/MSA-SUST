@@ -12,6 +12,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 8080,
+    port: 5173,
+    strictPort: true,
+    // Same-origin API calls in development: the session cookie just works, no CORS.
+    proxy: {
+      "/api": "http://localhost:3000",
+    },
   },
 });

@@ -33,7 +33,7 @@ function Contact() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Contact us</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Contact us</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Questions about membership, events, or the student support fund? Send us a note.
         </p>

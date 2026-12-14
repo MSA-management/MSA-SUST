@@ -1,12 +1,21 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, useRouter } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import { MsaProvider } from "../lib/msa-store";
 import { SiteHeader } from "../components/msa/site-header";
-import { RoleSwitcher } from "../components/msa/role-switcher";
+import { SiteFooter } from "../components/msa/site-footer";
+import { StaffShell } from "../components/msa/staff-shell";
 import { Toaster } from "../components/ui/sonner";
+import { useAuth } from "../lib/auth";
+import { ThemeProvider } from "../lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -33,11 +42,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    if (typeof reportLovableError === "function") {
-      reportLovableError(error, { boundary: "tanstack_root_error_component" });
-    }
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -85,11 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Mymensingh Student Association" },
       {
         property: "og:description",
-        content: "Directory, events, gallery, and committee for the association community.",
+        content: "Directory, events, and committee for the association community.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -100,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -115,20 +118,52 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MsaProvider>
-        <div className="min-h-screen bg-background">
-          <SiteHeader />
-          <main className="pt-24 sm:pt-28">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          <footer className="mt-20 border-t px-6 py-10 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Mymensingh Student Association · Sylhet Chapter
-          </footer>
-          <RoleSwitcher />
-          <Toaster position="top-center" />
-        </div>
-      </MsaProvider>
+      <ThemeProvider>
+        <TemporaryPasswordRedirect />
+        <Layout />
+      </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+/**
+ * Moderators and admins get the management sidebar only (no public nav bar or footer);
+ * members and visitors get the public site.
+ */
+function Layout() {
+  const { user, isModerator } = useAuth();
+  // Required: nested routes render in <Outlet />. Removing it breaks all child routes.
+  if (user && isModerator) {
+    return (
+      <>
+        <StaffShell user={user}>
+          <Outlet />
+        </StaffShell>
+        <Toaster position="top-center" offset={16} mobileOffset={{ top: 64 }} />
+      </>
+    );
+  }
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader />
+      <main className="flex-1 pt-8 sm:pt-10">
+        <Outlet />
+      </main>
+      <SiteFooter />
+      <Toaster position="top-center" offset={76} mobileOffset={{ top: 72 }} />
+    </div>
+  );
+}
+
+/** A member with a temporary password must set a new one before using the site. */
+function TemporaryPasswordRedirect() {
+  const { user } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user?.mustChangePassword && pathname !== "/change-password") {
+      navigate({ to: "/change-password" });
+    }
+  }, [user, pathname, navigate]);
+  return null;
 }
