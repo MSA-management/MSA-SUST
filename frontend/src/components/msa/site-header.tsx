@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Monitor, Moon, Sun, Menu, X } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { ChevronDown, LogOut, Monitor, Moon, Sun, Menu, User as UserIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "./notification-bell";
 import { missingProfileFields, useAuth } from "@/lib/auth";
@@ -12,6 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { avatarFor } from "@/lib/msa-data";
@@ -26,12 +28,10 @@ const NAV = [
 ] as const;
 
 /** Less-used pages, grouped under "More" so the bar stays light. Hidden while switched off. */
-const MORE = FEATURES.posts
-  ? ([
-      { to: "/achievements", label: "Achievements" },
-      { to: "/blogs", label: "Blogs" },
-    ] as const)
-  : [];
+const MORE = [
+  ...(FEATURES.posts ? ([{ to: "/achievements", label: "Achievements" }] as const) : []),
+  ...(FEATURES.posts && FEATURES.blogs ? ([{ to: "/blogs", label: "Blogs" }] as const) : []),
+];
 
 const linkClass = "text-sm font-medium transition-colors";
 const active = { className: "text-brand-blue" };
@@ -40,6 +40,7 @@ const inactive = { className: "text-muted-foreground hover:text-foreground" };
 /** The public navigation bar for visitors and members (staff get StaffShell instead). */
 export function SiteHeader() {
   const { user } = useAuth();
+  const signOut = useSignOut();
   const [mobile, setMobile] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const inMore = MORE.some((m) => pathname.startsWith(m.to)) || pathname.startsWith("/posts");
@@ -137,6 +138,18 @@ export function SiteHeader() {
             {MORE.map((item) => (
               <MobileLink key={item.to} to={item.to} label={item.label} onClick={() => setMobile(false)} />
             ))}
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobile(false);
+                  void signOut();
+                }}
+                className="flex min-h-11 items-center gap-2 text-sm font-medium text-brand-red"
+              >
+                <LogOut className="size-4" /> Sign out
+              </button>
+            )}
             <div className="flex items-center justify-between pt-2 sm:hidden">
               <ThemeMenu />
               {!user && (
@@ -169,9 +182,24 @@ function MobileLink({ to, label, onClick }: { to: (typeof NAV | typeof MORE)[num
   );
 }
 
+/** Signs out and goes home; shared by the account menu and the phone menu. */
+function useSignOut() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  return async () => {
+    try {
+      await logout();
+      toast.success("Signed out");
+      navigate({ to: "/" });
+    } catch {
+      toast.error("Could not sign out. Try again.");
+    }
+  };
+}
+
 /**
- * Link to the member's profile. A dashed ring around the photo means the profile is
- * incomplete (photo, bio, profession or address missing); it disappears once complete.
+ * The member's photo; opens a menu with their profile and Sign out. A dashed ring around the
+ * photo means the profile is incomplete (photo, bio, profession or address missing).
  */
 function ProfileButton({
   photoUrl,
@@ -182,27 +210,45 @@ function ProfileButton({
   name: string;
   incomplete: boolean;
 }) {
+  const signOut = useSignOut();
   return (
-    <Link
-      to="/profile"
-      aria-label={incomplete ? "Your profile (incomplete)" : "Your profile"}
-      title={incomplete ? "Complete your profile" : "Your profile"}
-      className="grid size-11 place-items-center rounded-full"
-    >
-      <span
-        className={cn(
-          "grid size-10 place-items-center rounded-full p-0.5",
-          incomplete && "border-2 border-dashed border-primary",
-        )}
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={incomplete ? "Account menu (profile incomplete)" : "Account menu"}
+        title={incomplete ? "Complete your profile" : "Your account"}
+        className="grid size-11 cursor-pointer place-items-center rounded-full"
       >
-        <img
-          src={photoUrl ?? avatarFor(name)}
-          alt=""
-          className="size-full rounded-full bg-secondary object-cover"
-        />
-      </span>
-    </Link>
-  );
+        <span
+          className={cn(
+            "grid size-10 place-items-center rounded-full p-0.5",
+            incomplete && "border-2 border-dashed border-primary",
+          )}
+        >
+          <img
+            src={photoUrl ?? avatarFor(name)}
+            alt=""
+            className="size-full rounded-full bg-secondary object-cover"
+          />
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+          <Link to="/profile">
+            <UserIcon className="size-4" /> {incomplete ? "Complete your profile" : "My profile"}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => void signOut()}
+          className="min-h-10 cursor-pointer text-brand-red focus:text-brand-red"
+        >
+          <LogOut className="size-4" /> Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 }
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [

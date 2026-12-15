@@ -4,6 +4,8 @@ import { and, asc, count, eq, exists, ilike, inArray, isNotNull, isNull, or, sql
 import type { Database } from '../db/database.js';
 import { advisors, departments, educations, upazilas, users } from '../db/schema.js';
 import { educationColumns, educationOrder } from '../profile/education.service.js';
+import { SESSIONS } from '../lists/sessions.js';
+import { placeTerms } from './place-search.js';
 import type { AuthUser } from '../users/user.types.js';
 
 export const PAGE_SIZE = 20;
@@ -31,6 +33,16 @@ export function canSee(visibility: Visibility, viewer: AuthUser | null, ownerId:
 const tagOf = (isAdvisor: boolean, isGraduated: boolean) =>
   isAdvisor ? 'advisor' : isGraduated ? 'alumni' : null;
 
+/** Words people use for advisors: searching one of them (or its start, e.g. "teach") lists every advisor. */
+const ADVISOR_WORDS = ['teacher', 'advisor', 'adviser', 'faculty', 'lecturer', 'professor'];
+
+export function isAdvisorWord(search: string) {
+  const text = search.trim().toLowerCase();
+  return (
+    text.length >= 3 && ADVISOR_WORDS.some((word) => word.startsWith(text) || text.includes(word))
+  );
+}
+
 /**
  * The public member directory. Field visibility is decided here, on the server: fields the
  * viewer may not see are removed before the response leaves (plan.md, Module 4).
@@ -52,8 +64,16 @@ export class DirectoryService {
       const like = likePattern(q.search);
       conditions.push(or(ilike(users.fullName, like), ilike(users.profession, like))!);
     }
-    if (q.place) {
-      const like = likePattern(q.place);
+    const { contains, words } = placeTerms(q.place ?? '');
+    if (contains.length) {
+      // Education text is matched with dots removed, so "U.S.A" in an institution matches "usa".
+      const educationMatch = [educations.institution, educations.subject].flatMap((col) => {
+        const text = sql`replace(${col}, '.', '')`;
+        return [
+          ...contains.map((t) => sql`${text} ilike ${likePattern(t)}`),
+          ...words.map((w) => sql`${text} ~* ${wordPattern(w)}`),
+        ];
+      });
       // Country follows the address privacy: match it only where this viewer could see it.
       const countryVisible = inArray(users.addressVisibility, viewer ? ['public', 'members'] : ['public']);
       conditions.push(
@@ -62,9 +82,9 @@ export class DirectoryService {
             this.db
               .select({ one: sql`1` })
               .from(educations)
-              .where(and(eq(educations.userId, users.id), ilike(educations.institution, like))),
+              .where(and(eq(educations.userId, users.id), or(...educationMatch))),
           ),
-          and(ilike(users.country, like), countryVisible),
+          and(or(...contains.map((t) => ilike(users.country, likePattern(t))))!, countryVisible),
         )!,
       );
     }
@@ -107,23 +127,27 @@ export class DirectoryService {
     };
   }
 
-  /** Sessions that appear in the directory, for the filter dropdown. */
-  async sessions() {
-    const rows = await this.db
-      .selectDistinct({ session: users.session })
-      .from(users)
-      .where(
-        and(eq(users.status, 'active'), eq(users.role, 'member'), eq(users.listedInDirectory, true), isNotNull(users.session)),
-      )
-      .orderBy(sql`${users.session} desc`);
-    return rows.map((r) => r.session!);
+  /** Every session (newest first) for the filter dropdown, so the list has no gaps. */
+  sessions() {
+    return SESSIONS;
   }
 
   /**
    * Every advisor, for the advisors section of the directory: teachers with a member account
    * (linked to their profile, unless they left the directory) and teachers without a login.
+   * `search` matches name, post or the linked member's profession; words like "teacher" match all.
    */
-  async advisorsList(viewer: AuthUser | null) {
+  async advisorsList(viewer: AuthUser | null, search?: string) {
+    let where: SQL | undefined;
+    if (search && !isAdvisorWord(search)) {
+      const like = likePattern(search);
+      where = or(
+        ilike(advisors.name, like),
+        ilike(users.fullName, like),
+        ilike(advisors.post, like),
+        ilike(users.profession, like),
+      );
+    }
     const rows = await this.db
       .select({
         id: advisors.id,
@@ -142,6 +166,7 @@ export class DirectoryService {
       .from(advisors)
       .leftJoin(departments, eq(departments.id, advisors.departmentId))
       .leftJoin(users, eq(users.id, advisors.userId))
+      .where(where)
       // The Chief Adviser first, then by name.
       .orderBy(sql`${advisors.post} ilike 'chief%' desc`, asc(advisors.name));
     return rows
@@ -236,3 +261,6 @@ export class DirectoryService {
 
 /** `%text%` for ILIKE, with the wildcard characters in the text escaped. */
 const likePattern = (text: string) => `%${text.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+
+/** Whole-word regex for Postgres `~*` (\m and \M are word boundaries), special characters escaped. */
+const wordPattern = (word: string) => `\\m${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\M`;

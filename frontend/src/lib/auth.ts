@@ -48,7 +48,7 @@ export type RegisterInput = {
 };
 
 export type ListItem = { id: number; name: string };
-/** Dropdown lists. `sessions` is 2028-29 down to 1990-91. */
+/** Dropdown lists. `sessions` is 2028-29 down to 1991-92. */
 export type Lists = {
   departments: ListItem[];
   upazilas: ListItem[];

@@ -2,13 +2,13 @@
 // The moderator and admin are staff accounts (no session, department or upazila), like the ones
 // admins create on Manage > Staff. Passwords: MEMBER_PASSWORD / STAFF_PASSWORD in seed-lib.mjs.
 // Existing usernames are left unchanged, so it is safe to run again.
-import { connect, hasher, idByName, insertUser, MEMBER_PASSWORD, STAFF_PASSWORD } from './seed-lib.mjs';
+import { connect, hasher, idByName, insertUser, MEMBER_PASSWORD, placeholderEmail, STAFF_PASSWORD } from './seed-lib.mjs';
 
 const db = await connect();
 try {
   const member = {
     username: 'sadia.islam',
-    email: 'sadia.islam@example.com',
+    email: placeholderEmail('sadia.islam'),
     full_name: 'Sadia Islam',
     role: 'member',
     session: '2021-22',
@@ -18,8 +18,8 @@ try {
     address: 'Tilagarh, Sylhet',
   };
   const staff = [
-    { username: 'moderator', email: 'moderator@example.com', full_name: 'Moderator', role: 'moderator' },
-    { username: 'admin', email: 'admin@example.com', full_name: 'Admin', role: 'admin' },
+    { username: 'moderator', email: placeholderEmail('moderator'), full_name: 'Moderator', role: 'moderator' },
+    { username: 'admin', email: placeholderEmail('admin'), full_name: 'Admin', role: 'admin' },
   ];
 
   for (const account of [member, ...staff]) {

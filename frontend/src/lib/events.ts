@@ -356,7 +356,11 @@ export const CLOSED_TEXT: Record<ClosedReason, string> = {
 /** <input type="datetime-local"> value ↔ ISO string, in the viewer's time zone. */
 export const toLocalInput = (iso: string | null) =>
   iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "";
-export const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
+/** A complete "yyyy-MM-ddTHH:mm" value as ISO; half-filled or empty gives null. */
+export const fromLocalInput = (value: string) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
+};
 
 /** The link to share: a small page with link-preview tags that forwards to the event page. */
 export const shareUrl = (id: number) => `${window.location.origin}/api/share/events/${id}`;

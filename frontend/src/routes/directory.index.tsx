@@ -34,7 +34,6 @@ const EMPTY: DirectoryFilters = { search: "", place: "", session: "", department
 function Directory() {
   const lists = useLists();
   const sessions = useDirectorySessions();
-  const advisors = useAdvisors();
   const [filters, setFilters] = useState(EMPTY);
   const [typed, setTyped] = useState("");
   const [typedPlace, setTypedPlace] = useState("");
@@ -56,8 +55,12 @@ function Directory() {
     setFilters((f) => ({ ...f, [key]: value === ALL ? "" : value, page: 1 }));
 
   const directory = useDirectory(filters);
+  const advisors = useAdvisors(filters.search);
   const pages = directory.data ? Math.max(1, Math.ceil(directory.data.total / directory.data.pageSize)) : 1;
-  const filtered = filters.search || filters.place || filters.session || filters.departmentId || filters.upazilaId;
+  // Advisors follow only the name/profession search; the other filters are about members.
+  const memberOnlyFilter = filters.place || filters.session || filters.departmentId || filters.upazilaId;
+  const filtered = filters.search || memberOnlyFilter;
+  const advisorMatches = !memberOnlyFilter && filters.page === 1 ? (advisors.data ?? []) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -74,8 +77,8 @@ function Directory() {
           <Input
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            placeholder="Name or job, e.g. engineer"
-            aria-label="Search by name or job"
+            placeholder="Name, profession or job (e.g. engineer, professor)"
+            aria-label="Search by name, profession or job"
             className="min-h-11 rounded-xl pl-9"
           />
         </div>
@@ -84,7 +87,7 @@ function Directory() {
           <Input
             value={typedPlace}
             onChange={(e) => setTypedPlace(e.target.value)}
-            placeholder="University or country, e.g. Dhaka, Japan"
+            placeholder="University or country, e.g. SUST, USA, Germany"
             aria-label="Search by university or country"
             className="min-h-11 rounded-xl pl-9"
           />
@@ -99,11 +102,11 @@ function Directory() {
           options={(lists.data?.upazilas ?? []).map((u) => ({ value: String(u.id), label: u.name }))} />
       </div>
 
-      {!filtered && filters.page === 1 && !!advisors.data?.length && (
+      {advisorMatches.length > 0 && (
         <section className="mt-8">
           <h2 className="text-lg font-semibold">Advisors</h2>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {advisors.data.map((a) => (
+            {advisorMatches.map((a) => (
               <AdvisorCard key={a.id} advisor={a} />
             ))}
           </div>
@@ -125,10 +128,15 @@ function Directory() {
         ) : directory.isError ? (
           <Empty>The directory couldn't be loaded. Please refresh the page.</Empty>
         ) : directory.data.items.length === 0 ? (
-          <Empty>
-            <SearchX className="mx-auto mb-2 size-6" />
-            {filtered ? "Nobody matches these filters." : "No members yet."}
-          </Empty>
+          advisorMatches.length > 0 ? (
+            // Advisors matched above: a short line, not a full-page empty state.
+            <p className="mt-1 text-sm text-muted-foreground">No other members match.</p>
+          ) : (
+            <Empty>
+              <SearchX className="mx-auto mb-2 size-6" />
+              {filtered ? "Nobody matches these filters." : "No members yet."}
+            </Empty>
+          )
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {directory.data.items.map((m, i) => (

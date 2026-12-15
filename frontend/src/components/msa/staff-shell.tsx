@@ -51,7 +51,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { to: "/manage/approvals", label: "Approvals", icon: CheckSquare, roles: ["admin"], count: "approvals" },
       { to: "/manage/payments", label: "Payments", icon: Wallet, roles: ["moderator"], count: "payments" },
-      { to: "/manage/posts", label: "Blogs & achievements", icon: FileCheck2, roles: ["moderator"], count: "posts", feature: "posts" },
+      { to: "/manage/posts", label: FEATURES.blogs ? "Blogs & achievements" : "Achievements", icon: FileCheck2, roles: ["moderator"], count: "posts", feature: "posts" },
     ],
   },
   {

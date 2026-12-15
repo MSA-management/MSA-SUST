@@ -18,7 +18,7 @@ export type DirectoryCard = {
 export type DirectoryPage = { page: number; pageSize: number; total: number; items: DirectoryCard[] };
 
 export type DirectoryFilters = {
-  search: string; // name or job
+  search: string; // name, profession or job
   place: string; // university/institution or country
   session: string;
   departmentId: string;
@@ -95,8 +95,14 @@ export function useDirectory(f: DirectoryFilters) {
 export const useDirectorySessions = () =>
   useQuery({ queryKey: ["directory", "sessions"], queryFn: () => api<string[]>("/directory/sessions") });
 
-export const useAdvisors = () =>
-  useQuery({ queryKey: ["directory", "advisors"], queryFn: () => api<Advisor[]>("/directory/advisors") });
+/** Advisors, narrowed by the same search box (name, post, profession; "teacher" lists them all). */
+export const useAdvisors = (search = "") =>
+  useQuery({
+    queryKey: ["directory", "advisors", search],
+    queryFn: () =>
+      api<Advisor[]>(search ? `/directory/advisors?${new URLSearchParams({ search })}` : "/directory/advisors"),
+    placeholderData: (prev) => prev,
+  });
 
 export const useMemberProfile = (username: string) =>
   useQuery({ queryKey: ["directory", "profile", username], queryFn: () => api<MemberProfile>(`/directory/${encodeURIComponent(username)}`) });

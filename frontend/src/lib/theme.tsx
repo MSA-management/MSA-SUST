@@ -20,9 +20,9 @@ function readStored(): ThemePreference {
     const v = localStorage.getItem(STORAGE_KEY);
     if (v === "light" || v === "dark" || v === "system") return v;
   } catch {
-    // storage blocked: fall back to the system setting
+    // storage blocked: use the default
   }
-  return "system";
+  return "light"; // light until the visitor picks Dark or System
 }
 
 function store(pref: ThemePreference) {

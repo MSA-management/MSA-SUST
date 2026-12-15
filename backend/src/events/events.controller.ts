@@ -231,6 +231,17 @@ export class EventsController {
   }
 
   @Can.Anyone()
+  @Put(':id/budget/:itemId')
+  updateBudgetItem(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', { schema: idSchema }) id: number,
+    @Param('itemId', { schema: idSchema }) itemId: number,
+    @Body({ schema: budgetItemSchema }) body: BudgetItemInput,
+  ) {
+    return this.budget.update(actor, id, itemId, body);
+  }
+
+  @Can.Anyone()
   @Delete(':id/budget/:itemId')
   @HttpCode(204)
   removeBudgetItem(

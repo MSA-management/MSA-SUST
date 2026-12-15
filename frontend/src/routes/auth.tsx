@@ -33,9 +33,9 @@ export const Route = createFileRoute("/auth")({
 });
 
 /** Where to go after signing in: a temporary password must be replaced first. */
-/** Staff land on their dashboard; members on their profile. */
+/** Staff land on their dashboard; members on the home page. */
 const nextPage = (user: User) =>
-  user.mustChangePassword ? "/change-password" : user.role === "member" ? "/profile" : "/manage";
+  user.mustChangePassword ? "/change-password" : user.role === "member" ? "/" : "/manage";
 
 function Auth() {
   const { user } = useAuth();

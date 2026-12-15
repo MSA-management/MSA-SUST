@@ -11,6 +11,17 @@ export const hasher = new PasswordHasher();
 export const MEMBER_PASSWORD = '1234Qw';
 export const STAFF_PASSWORD = '1234Qwer';
 
+/**
+ * Placeholder address for an account without a real one: the username without dots plus a
+ * number, at gmail.com ("hasin.ishrak" -> "hasinishrak4821@gmail.com"). The number comes from
+ * the username, so reruns give the same address. Kept hidden on profiles; replace with real ones.
+ */
+export function placeholderEmail(username) {
+  let hash = 0;
+  for (const ch of username) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return `${username.replace(/[^a-z0-9]/gi, '').toLowerCase()}${100 + (hash % 9900)}@gmail.com`;
+}
+
 export async function connect() {
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();

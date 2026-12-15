@@ -13,4 +13,7 @@ const SILHOUETTE =
       `</svg>`,
   );
 
+/** Every member's home district: the association is for students from Mymensingh. */
+export const HOME_DISTRICT = "Mymensingh";
+
 export const avatarFor = (_name?: string) => SILHOUETTE;

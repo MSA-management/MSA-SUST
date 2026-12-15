@@ -3,7 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Eye, GraduationCap, ImagePlus, KeyRound, Loader2, LogOut, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
-import { avatarFor } from "@/lib/msa-data";
+import { avatarFor, HOME_DISTRICT } from "@/lib/msa-data";
 import { api, ApiError, fieldErrors } from "@/lib/api";
 import { educationLine, type Education } from "@/lib/people";
 import { missingProfileFields, useAuth, useLists, type User, type Visibility } from "@/lib/auth";
@@ -337,7 +337,7 @@ function ProfileEditor({ user }: { user: User }) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field id="p-upazila" label="Upazila" required error={errors["upazilaId"]}>
+            <Field id="p-upazila" label={`Upazila (${HOME_DISTRICT} district)`} required error={errors["upazilaId"]}>
               <Select value={String(form.upazilaId)} onValueChange={(v) => set("upazilaId", Number(v))}>
                 <SelectTrigger id="p-upazila" className="h-10 w-full"><SelectValue placeholder="Choose upazila" /></SelectTrigger>
                 <SelectContent>
@@ -379,9 +379,9 @@ function ProfileEditor({ user }: { user: User }) {
             visibility={form.phoneVisibility}
             onVisibility={(v) => set("phoneVisibility", v)}
             error={errors["phone"]}
-            hint="Bangladeshi mobile number, 11 digits"
+            hint="Bangladeshi mobile (01...) or, abroad, + and country code"
           >
-            <Input id="p-phone" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="01XXXXXXXXX" className="h-10" />
+            <Input id="p-phone" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="01XXXXXXXXX or +49 151 2345 6789" className="h-10" />
           </ContactField>
           <ContactField
             id="p-addr"

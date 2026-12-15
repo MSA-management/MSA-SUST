@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Globe, GraduationCap, Link2, Lock, Mail, MapPin, Pencil, Phone } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { avatarFor } from "@/lib/msa-data";
+import { avatarFor, HOME_DISTRICT } from "@/lib/msa-data";
 import { TagBadge } from "@/components/msa/tag-badge";
 import { educationLine, TAG_LABEL, useMemberProfile } from "@/lib/people";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function MemberPage() {
             {p.tag && <TagBadge>{TAG_LABEL[p.tag]}{p.advisorPost ? ` · ${p.advisorPost}` : ""}</TagBadge>}
             <h1 className="mt-2 text-2xl font-semibold tracking-tight">{p.fullName}</h1>
             <p className="text-sm text-muted-foreground">{p.department}</p>
-            <p className="text-sm text-muted-foreground">Session {p.session}{p.upazila ? ` · ${p.upazila}` : ""}</p>
+            <p className="text-sm text-muted-foreground">Session {p.session} · {p.upazila ? `${p.upazila}, ` : ""}{HOME_DISTRICT} district</p>
             {p.profession && <p className="mt-1 inline-flex items-center gap-1.5 text-sm"><Briefcase className="size-4 text-primary" /> {p.profession}</p>}
           </div>
           {p.isOwnProfile && (

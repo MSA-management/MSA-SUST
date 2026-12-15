@@ -10,7 +10,7 @@ import { DeletePostButton } from "@/components/msa/delete-post-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { hideUnless } from "@/lib/features";
+import { FEATURES, hideUnless } from "@/lib/features";
 
 export const Route = createFileRoute("/manage/posts")({
   beforeLoad: hideUnless("posts", "/manage"),
@@ -35,16 +35,16 @@ function ManagePosts() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Blogs & achievements</h1>
+      <h1 className="text-2xl font-semibold">{FEATURES.blogs ? "Blogs & achievements" : "Achievements"}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Review new posts and edits, or delete any published blog or achievement. Open a post to read it in full.
+        Review new posts and edits, or delete any published {FEATURES.blogs ? "blog or achievement" : "achievement"}. Open a post to read it in full.
       </p>
-      <Tabs defaultValue={waiting ? "review" : "blog"} className="mt-6">
+      <Tabs defaultValue={waiting ? "review" : "achievement"} className="mt-6">
         <TabsList className="rounded-xl">
           <TabsTrigger value="review" className="min-h-9 rounded-lg px-4">
             To review{waiting ? ` (${waiting})` : ""}
           </TabsTrigger>
-          <TabsTrigger value="blog" className="min-h-9 rounded-lg px-4">Blogs</TabsTrigger>
+          {FEATURES.blogs && <TabsTrigger value="blog" className="min-h-9 rounded-lg px-4">Blogs</TabsTrigger>}
           <TabsTrigger value="achievement" className="min-h-9 rounded-lg px-4">Achievements</TabsTrigger>
         </TabsList>
         <TabsContent value="review">

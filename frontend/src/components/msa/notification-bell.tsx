@@ -56,7 +56,7 @@ export function NotificationBell() {
           ) : (
             latest.data.items.map((n) => (
               <button key={n.id} type="button" onClick={() => openItem(n)}
-                className={cn("block w-full rounded-xl border p-3 text-left transition-colors hover:bg-accent/50", n.readAt ? "bg-card/40" : "border-primary/40 bg-primary/5")}>
+                className={cn("block w-full rounded-xl border p-3 text-left text-foreground transition-colors hover:bg-accent/50", n.readAt ? "bg-card/40" : "border-primary/40 bg-primary/5")}>
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-semibold">{n.title}</p>
                   {!n.readAt && <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />}

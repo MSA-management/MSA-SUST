@@ -201,27 +201,23 @@ export function EventForm({
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="ev-start" label="Starts" error={errors["startsAt"]}>
-            <Input
-              id="ev-start"
-              type="datetime-local"
-              required
-              value={d.startsAt}
-              onChange={(e) => set("startsAt", e.target.value)}
-              className="rounded-xl"
-            />
-          </Field>
-          <Field id="ev-end" label="Ends" error={errors["endsAt"]}>
-            <Input
-              id="ev-end"
-              type="datetime-local"
-              required
-              min={d.startsAt || undefined}
-              value={d.endsAt}
-              onChange={(e) => set("endsAt", e.target.value)}
-              className="rounded-xl"
-            />
-          </Field>
+          <DateTimeField
+            id="ev-start"
+            legend="Event starts"
+            hint="The day and time the event begins."
+            value={d.startsAt}
+            onChange={(v) => set("startsAt", v)}
+            error={errors["startsAt"]}
+          />
+          <DateTimeField
+            id="ev-end"
+            legend="Event ends"
+            hint="Must be after the start."
+            value={d.endsAt}
+            minDate={d.startsAt.split("T")[0]}
+            onChange={(v) => set("endsAt", v)}
+            error={errors["endsAt"]}
+          />
         </div>
       </Section>
 
@@ -283,17 +279,16 @@ export function EventForm({
           onChange={(v) => set("hasDeadline", v)}
         />
         {d.hasDeadline && (
-          <Field id="ev-deadline" label="Register by" error={errors["registrationDeadline"]}>
-            <Input
-              id="ev-deadline"
-              type="datetime-local"
-              required
-              max={d.endsAt || undefined}
-              value={d.registrationDeadline}
-              onChange={(e) => set("registrationDeadline", e.target.value)}
-              className="rounded-xl sm:max-w-72"
-            />
-          </Field>
+          <DateTimeField
+            id="ev-deadline"
+            legend="Register by"
+            hint="Registration closes at this date and time."
+            value={d.registrationDeadline}
+            maxDate={d.endsAt.split("T")[0]}
+            onChange={(v) => set("registrationDeadline", v)}
+            error={errors["registrationDeadline"]}
+            className="sm:max-w-md"
+          />
         )}
       </Section>
 
@@ -427,6 +422,69 @@ function Field({
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
+  );
+}
+
+/**
+ * A date and a time as two labelled inputs, so it is clear what to pick. The value is one
+ * datetime-local string ("2026-12-20T18:30"), as the rest of the form expects.
+ */
+function DateTimeField({
+  id,
+  legend,
+  hint,
+  value,
+  onChange,
+  error,
+  minDate,
+  maxDate,
+  className,
+}: {
+  id: string;
+  legend: string;
+  hint: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string | undefined;
+  minDate?: string | undefined;
+  maxDate?: string | undefined;
+  className?: string;
+}) {
+  const [date = "", time = ""] = value.split("T");
+  const join = (nextDate: string, nextTime: string) =>
+    onChange(nextDate || nextTime ? `${nextDate}T${nextTime}` : "");
+  return (
+    <fieldset className={cn("space-y-2 rounded-2xl border p-4", className)}>
+      <legend className="px-1 text-sm font-semibold">{legend}</legend>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-date`}>Date</Label>
+          <Input
+            id={`${id}-date`}
+            type="date"
+            required
+            min={minDate || undefined}
+            max={maxDate || undefined}
+            value={date}
+            onChange={(e) => join(e.target.value, time)}
+            className="rounded-xl"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-time`}>Time</Label>
+          <Input
+            id={`${id}-time`}
+            type="time"
+            required
+            value={time}
+            onChange={(e) => join(date, e.target.value)}
+            className="rounded-xl"
+          />
+        </div>
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </fieldset>
   );
 }
 

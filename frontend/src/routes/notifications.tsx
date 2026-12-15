@@ -60,7 +60,7 @@ function NotificationsPage() {
         <ul className="mt-6 space-y-2">
           {items.map((n) => (
             <li key={n.id}>
-              <button type="button" className={cn("block w-full rounded-2xl border p-4 text-left hover:bg-accent/40", n.readAt ? "bg-card" : "border-primary/40 bg-primary/5")}
+              <button type="button" className={cn("block w-full rounded-2xl border p-4 text-left text-foreground hover:bg-accent/40", n.readAt ? "bg-card" : "border-primary/40 bg-primary/5")}
                 onClick={() => {
                   if (!n.readAt) void markRead(n.id);
                   if (n.link?.startsWith("/")) navigate({ to: n.link });

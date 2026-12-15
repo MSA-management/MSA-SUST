@@ -109,7 +109,7 @@ export const users = pgTable(
     profession: text('profession'),
     address: text('address'),
     country: text('country'), // present address country (from COUNTRIES); same privacy as address
-    phone: text('phone'), // Bangladeshi mobile, 11 digits starting 01
+    phone: text('phone'), // Bangladeshi mobile "01XXXXXXXXX" or international E.164 "+4915123456789"
     facebookUrl: text('facebook_url'),
     linkedinUrl: text('linkedin_url'),
 
@@ -120,7 +120,7 @@ export const users = pgTable(
     linkedinVisibility: visibilityEnum('linkedin_visibility').notNull().default('members'),
     listedInDirectory: boolean('listed_in_directory').notNull().default(true),
 
-    theme: themeEnum('theme').notNull().default('system'),
+    theme: themeEnum('theme').notNull().default('light'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

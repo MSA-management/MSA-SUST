@@ -37,6 +37,7 @@ const ACTION_LABEL: Record<string, string> = {
   "payment.reject": "Payment rejected",
   "budget.add": "Budget item added",
   "budget.remove": "Budget item removed",
+  "budget.edit": "Budget item changed",
   "team.segment_add": "Event segment added",
   "team.segment_edit": "Event segment edited",
   "team.segment_remove": "Event segment removed",

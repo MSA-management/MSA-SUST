@@ -1,7 +1,7 @@
 // Real starting data: members, the 2026-27 committee (each with an account) and the Chief Adviser.
 // Run from backend/: npm run db:seed-association. Safe to rerun (existing rows are kept).
 // Every account gets the development password MEMBER_PASSWORD. Change it before launch.
-import { connect, hasher, insertUser, MEMBER_PASSWORD } from './seed-lib.mjs';
+import { connect, hasher, insertUser, MEMBER_PASSWORD, placeholderEmail } from './seed-lib.mjs';
 
 /** [name, department code, session, phone, email, extra] */
 const MEMBERS = [
@@ -33,7 +33,23 @@ const MEMBERS = [
   ['Sanowar Shikder', 'SCW', '2021-22', '01786178764'],
   ['Umme Jamila Raha', 'SOC', '2022-23', '+880 1775-781292'],
   ['Safiul Hasan Safat', 'SWE', '2021-22', '+880 1306-649611'],
+  // Third list (2026-12-15). Abroad: phones in the country's format; numbers for Depto and Kawsar
+  // are placeholders (Depto's is in the US 555-01xx range reserved for fiction).
+  ['Bijon Saha', 'SWE', '2019-20', '+880 1602-099467', '2019831011@student.sust.edu', { graduated: true }],
+  ['Abu Saleh Depto', 'CSE', '2014-15', '+1 512-555-0147', null, { graduated: true, country: 'United States' }],
+  ['Rumman Hasnayen', 'CSE', '2013-14', '+880 1572-915649', null, { graduated: true, country: 'United States' }],
+  ['Kawsar Ahmed', 'MEE', '2018-19', '+49 1514 2837 609', null, { graduated: true, country: 'Germany' }],
 ];
+
+/** Studies after SUST, by username: [institution, degree, subject, start year, end year (null = now)]. */
+const FURTHER_STUDY = {
+  'abu.depto': ['Texas University, Texas, USA', "Master's", 'Computer Science', 2024, null],
+  'rumman.hasnayen': ['Missouri State University, Missouri, USA', "Master's", 'Computer Science', 2023, null],
+  'kawsar.ahmed': ['Berlin University, Berlin, Germany', "Master's", 'Mechanical Engineering', 2024, null],
+};
+
+/** Everyone studied (or studies) here; the seed adds it to every member's education. */
+const SUST = 'Shahjalal University of Science and Technology';
 
 /** Committee 2026-27 in display order: [name, department code, session, post, phone?]. */
 const COMMITTEE = [
@@ -103,6 +119,10 @@ const PHOTOS = {
   'uthpol.ghosh': `${CLOUDINARY}v1797276714/msa/profiles/u156-1797276710530.jpg`,
   'mehedi.maruf': `${CLOUDINARY}v1797276722/msa/profiles/u155-1797276717436.jpg`,
   'mahfuzul.siyem': `${CLOUDINARY}v1797276724/msa/profiles/u154-1797276723886.jpg`,
+  'bijon.saha': `${CLOUDINARY}v1797306671/msa/profiles/u164-1797306671785.jpg`,
+  'abu.depto': `${CLOUDINARY}v1797306673/msa/profiles/u165-1797306673690.jpg`,
+  'rumman.hasnayen': `${CLOUDINARY}v1797306667/msa/profiles/u166-1797306665894.jpg`,
+  'kawsar.ahmed': `${CLOUDINARY}v1797306669/msa/profiles/u167-1797306669693.jpg`,
 };
 
 const NEW_DEPARTMENTS = ['Forestry and Environmental Science (FES)'];
@@ -118,9 +138,13 @@ const CHIEF_ADVISER = {
 
 // ---------- Helpers ----------
 
-/** "+880 1886-171075" → "01886171075" (the format the API stores). */
+/**
+ * "+880 1886-171075" → "01886171075" (the format the API stores); a foreign number keeps its
+ * country code: "+49 1514 2837 609" → "+4915142837609".
+ */
 function phone(raw) {
   let digits = raw.replace(/\D/g, '');
+  if (raw.trim().startsWith('+') && !digits.startsWith('880')) return `+${digits}`;
   if (digits.startsWith('880')) digits = digits.slice(2);
   if (!/^01\d{9}$/.test(digits)) throw new Error(`Bad phone ${raw}`);
   return digits;
@@ -157,7 +181,7 @@ async function addAccount(name, code, session, extra = {}) {
     {
       username: user,
       // Placeholder address when none was given; hidden so it never shows on a profile.
-      email: extra.email ?? `${user}@example.com`,
+      email: extra.email ?? placeholderEmail(user),
       email_visibility: extra.email ? 'members' : 'hidden',
       full_name: name,
       session,
@@ -165,6 +189,7 @@ async function addAccount(name, code, session, extra = {}) {
       upazila_id: upazilaId,
       is_graduated: extra.graduated ?? false,
       phone: extra.phone ?? null,
+      country: extra.country ?? null,
     },
     hash,
   );
@@ -194,6 +219,40 @@ for (const [name, code, session, tel, email, extra] of MEMBERS) {
   if (r.created) created++;
 }
 console.log(`Members: ${created} created, ${MEMBERS.length - created} already there`);
+
+// ---------- Education ----------
+
+/** Adds an education entry unless the member already has one at that institution. */
+async function addEducation(userId, [institution, degree, subject, startYear, endYear]) {
+  const { rows } = await db.query('select 1 from education where user_id = $1 and lower(institution) = lower($2)', [userId, institution]);
+  if (rows[0]) return false;
+  await db.query(
+    'insert into education (user_id, institution, degree, subject, start_year, end_year) values ($1, $2, $3, $4, $5, $6)',
+    [userId, institution, degree, subject, startYear, endYear],
+  );
+  return true;
+}
+
+// SUST bachelor's for every member account (not staff; advisors are teachers there, not students).
+// Subject = department without its code; four years from the session, open while still studying.
+const { rows: students } = await db.query(
+  `select u.id, u.session, u.is_graduated, d.name as department
+     from "user" u join department d on d.id = u.department_id
+    where u.role = 'member' and u.status <> 'deleted' and u.session is not null
+      and not exists (select 1 from advisor a where a.user_id = u.id)`,
+);
+let sust = 0;
+for (const s of students) {
+  const start = Number(s.session.slice(0, 4));
+  const subject = s.department.replace(/\s*\([^)]*\)\s*$/, '');
+  if (await addEducation(s.id, [SUST, "Bachelor's (Honours / Pass)", subject, start, s.is_graduated ? start + 4 : null])) sust++;
+}
+let further = 0;
+for (const [user, entry] of Object.entries(FURTHER_STUDY)) {
+  const { rows: [u] } = await db.query('select id from "user" where username = $1', [user]);
+  if (u && (await addEducation(u.id, entry))) further++;
+}
+console.log(`Education: ${sust} SUST entries, ${further} further studies added`);
 
 // ---------- Committee 2026-27 ----------
 

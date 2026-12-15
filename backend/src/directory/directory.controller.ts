@@ -14,6 +14,7 @@ const listSchema = z.object({
   upazilaId: z.coerce.number().int().positive().optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
+const advisorsSchema = z.object({ search: z.string().trim().max(100).optional() });
 const usernameSchema = z.string().trim().min(1).max(30);
 
 /** Directory requests are rate limited to slow scraping (plan.md). No bulk export exists. */
@@ -42,8 +43,8 @@ export class DirectoryController {
   @Authenticate({ optional: true })
   @Can.Anyone()
   @Get('advisors')
-  advisors(@CurrentUser() user: AuthUser | null) {
-    return this.directory.advisorsList(user);
+  advisors(@Query({ schema: advisorsSchema }) q: z.infer<typeof advisorsSchema>, @CurrentUser() user: AuthUser | null) {
+    return this.directory.advisorsList(user, q.search);
   }
 
   /** Signed-in viewers see Members-visible fields; visitors only Public ones. */

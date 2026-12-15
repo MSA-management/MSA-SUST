@@ -154,7 +154,7 @@ function AdvisorDialog({ draft: initial, onClose, onSaved }: { draft: Draft; onC
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="a-phone">Phone (optional)</Label>
-              <Input id="a-phone" type="tel" inputMode="tel" value={d.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} placeholder="01XXXXXXXXX" className="rounded-xl" />
+              <Input id="a-phone" type="tel" inputMode="tel" value={d.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} placeholder="01XXXXXXXXX or +1 417 555 0142" className="rounded-xl" />
               {errors["phone"] && <p className="text-xs text-destructive">{errors["phone"]}</p>}
             </div>
             <div className="space-y-1.5">

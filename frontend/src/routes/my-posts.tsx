@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { POST_LABEL, postKeys, type MyPost, type PostStatus } from "@/lib/posts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { hideUnless } from "@/lib/features";
+import { FEATURES, hideUnless } from "@/lib/features";
 
 export const Route = createFileRoute("/my-posts")({
   beforeLoad: hideUnless("posts"),
@@ -37,7 +37,7 @@ function MyPosts() {
         <h1 className="text-2xl font-semibold">My posts</h1>
         <div className="flex gap-2">
           <Button asChild variant="outline" className="min-h-11 rounded-xl"><Link to="/posts/new" search={{ type: "achievement" }}><Plus className="size-4" /> Achievement</Link></Button>
-          <Button asChild className="min-h-11 rounded-xl"><Link to="/posts/new" search={{ type: "blog" }}><Plus className="size-4" /> Blog</Link></Button>
+          {FEATURES.blogs && <Button asChild className="min-h-11 rounded-xl"><Link to="/posts/new" search={{ type: "blog" }}><Plus className="size-4" /> Blog</Link></Button>}
         </div>
       </header>
       {mine.isPending ? <div className="mt-6 h-32 animate-pulse rounded-2xl border bg-card" /> : !mine.data?.length ? (

@@ -4,7 +4,7 @@
 // placeholders from the 01700-000xxx block, numbered in order. Safe to run again: existing
 // usernames and an existing "2026-27" committee are left as they are. Members get
 // MEMBER_PASSWORD (seed-lib.mjs).
-import { connect, hasher, idByName, insertUser, MEMBER_PASSWORD } from './seed-lib.mjs';
+import { connect, hasher, idByName, insertUser, MEMBER_PASSWORD, placeholderEmail } from './seed-lib.mjs';
 
 const CSE = 'Computer Science & Engineering (CSE)';
 const EEE = 'Electrical & Electronic Engineering (EEE)';
@@ -45,9 +45,9 @@ const TEACHERS = [
 
 // Teachers without a login, shown in the advisors strip of the directory.
 const ADVISORS_WITHOUT_LOGIN = [
-  ['Prof. Dr. Jamal Uddin Ahmed', 'Professor', CEE, 'jamal.ahmed@example.com'],
-  ['Md. Rafiqul Islam', 'Lecturer', 'Mathematics (MAT)', 'rafiqul.islam@example.com'],
-  ['Dr. Selina Parveen', 'Assistant Professor', 'Genetic Engineering and Biotechnology (GEB)', 'selina.parveen@example.com'],
+  ['Prof. Dr. Jamal Uddin Ahmed', 'Professor', CEE, placeholderEmail('jamal.ahmed')],
+  ['Md. Rafiqul Islam', 'Lecturer', 'Mathematics (MAT)', placeholderEmail('rafiqul.islam')],
+  ['Dr. Selina Parveen', 'Assistant Professor', 'Genetic Engineering and Biotechnology (GEB)', placeholderEmail('selina.parveen')],
 ];
 
 const POSTS = [
@@ -83,7 +83,7 @@ try {
       db,
       {
         username,
-        email: `${username}@example.com`,
+        email: placeholderEmail(username),
         full_name: fullName,
         role: 'member',
         session,

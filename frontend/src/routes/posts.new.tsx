@@ -6,11 +6,11 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { POST_LABEL, postKeys, type PostType } from "@/lib/posts";
 import { PostForm } from "@/components/msa/post-form";
-import { hideUnless } from "@/lib/features";
+import { FEATURES, hideUnless } from "@/lib/features";
 
 export const Route = createFileRoute("/posts/new")({
   beforeLoad: hideUnless("posts"),
-  validateSearch: (s: Record<string, unknown>): { type: PostType } => ({ type: s["type"] === "achievement" ? "achievement" : "blog" }),
+  validateSearch: (s: Record<string, unknown>): { type: PostType } => ({ type: s["type"] === "achievement" || !FEATURES.blogs ? "achievement" : "blog" }),
   head: () => ({ meta: [{ title: "Share — Mymensingh Student Association" }] }),
   component: NewPost,
 });

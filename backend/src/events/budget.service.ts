@@ -14,6 +14,8 @@ import type { BudgetItemInput } from './events.schemas.js';
 import { EventsService } from './events.service.js';
 import { TeamService, type TeamRole } from './team.service.js';
 
+type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+
 type Line = { type: 'income' | 'expense'; planned: boolean; amount: number };
 
 /** Income, expense and balance of some lines. */
@@ -141,21 +143,10 @@ export class BudgetService {
 
   async add(actor: AuthUser, eventId: number, input: BudgetItemInput) {
     const role = await this.access(actor, eventId);
-    if (!role.moderator && !role.convener) {
-      // A segment leader records actual expenses of their own segment only.
-      if (role.headOf === null || input.planned || input.type !== 'expense' || input.segmentId !== role.headOf) {
-        throw new ForbiddenException('You can only record your segment’s spending');
-      }
-    }
+    this.checkWrite(role, input);
     return this.db.transaction(async (tx) => {
       const event = await this.eventsService.lock(tx, eventId);
-      if (input.segmentId) {
-        const [segment] = await tx
-          .select({ id: eventSegments.id })
-          .from(eventSegments)
-          .where(and(eq(eventSegments.id, input.segmentId), eq(eventSegments.eventId, eventId)));
-        if (!segment) throw new BadRequestException(['segmentId: Pick a segment of this event']);
-      }
+      await this.checkSegment(tx, eventId, input.segmentId);
       const [item] = await tx
         .insert(eventBudgetItems)
         .values({ eventId, ...input, createdBy: actor.id })
@@ -172,15 +163,40 @@ export class BudgetService {
     });
   }
 
+  /** Correct a line afterwards (amount, category, note...). Same rights as adding it. */
+  async update(actor: AuthUser, eventId: number, itemId: number, input: BudgetItemInput) {
+    const role = await this.access(actor, eventId);
+    this.checkWrite(role, input);
+    return this.db.transaction(async (tx) => {
+      const event = await this.eventsService.lock(tx, eventId);
+      const found = await this.findLine(tx, eventId, itemId);
+      if (!role.moderator && !role.convener && found.segmentId !== role.headOf) {
+        throw new ForbiddenException('You can only change your segment’s lines');
+      }
+      await this.checkSegment(tx, eventId, input.segmentId);
+      const [item] = await tx
+        .update(eventBudgetItems)
+        .set(input)
+        .where(eq(eventBudgetItems.id, itemId))
+        .returning();
+      await this.audit.record(tx, {
+        actorId: actor.id,
+        action: 'budget.edit',
+        targetType: 'event',
+        targetId: eventId,
+        summary: `Changed ${found.type} "${found.category}" ৳${found.amount} to "${input.category}" ৳${input.amount} in "${event.title}"`,
+        before: found,
+        after: item,
+      });
+      return item;
+    });
+  }
+
   async remove(actor: AuthUser, eventId: number, itemId: number) {
     const role = await this.access(actor, eventId);
     return this.db.transaction(async (tx) => {
       const event = await this.eventsService.lock(tx, eventId);
-      const [found] = await tx
-        .select()
-        .from(eventBudgetItems)
-        .where(and(eq(eventBudgetItems.id, itemId), eq(eventBudgetItems.eventId, eventId)));
-      if (!found) throw new NotFoundException('Budget line not found');
+      const found = await this.findLine(tx, eventId, itemId);
       if (!role.moderator && !role.convener && (role.headOf === null || found.segmentId !== role.headOf)) {
         throw new ForbiddenException('You can only remove your segment’s lines');
       }
@@ -194,6 +210,32 @@ export class BudgetService {
         before: found,
       });
     });
+  }
+
+  /** Moderators and conveners write any line; a segment leader only actual expenses of their segment. */
+  private checkWrite(role: TeamRole, input: BudgetItemInput) {
+    if (role.moderator || role.convener) return;
+    if (role.headOf === null || input.planned || input.type !== 'expense' || input.segmentId !== role.headOf) {
+      throw new ForbiddenException('You can only record your segment’s spending');
+    }
+  }
+
+  private async checkSegment(tx: Tx, eventId: number, segmentId: number | null) {
+    if (!segmentId) return;
+    const [segment] = await tx
+      .select({ id: eventSegments.id })
+      .from(eventSegments)
+      .where(and(eq(eventSegments.id, segmentId), eq(eventSegments.eventId, eventId)));
+    if (!segment) throw new BadRequestException(['segmentId: Pick a segment of this event']);
+  }
+
+  private async findLine(tx: Tx, eventId: number, itemId: number) {
+    const [found] = await tx
+      .select()
+      .from(eventBudgetItems)
+      .where(and(eq(eventBudgetItems.id, itemId), eq(eventBudgetItems.eventId, eventId)));
+    if (!found) throw new NotFoundException('Budget line not found');
+    return found;
   }
 
   private isStaff(user: AuthUser) {

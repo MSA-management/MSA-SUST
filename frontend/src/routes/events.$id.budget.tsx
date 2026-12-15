@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { api, ApiError, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { eventKeys, taka } from "@/lib/events";
@@ -70,6 +70,13 @@ function BudgetPage() {
   const b = budget.data;
   const canEdit = b?.access === "all" || b?.access === "segment";
 
+  // The line being edited; the form below switches to "Edit line" for it.
+  const [editing, setEditing] = useState<Item | null>(null);
+  const edit = (item: Item) => {
+    setEditing(item);
+    requestAnimationFrame(() => document.getElementById("budget-line-form")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
+
   const remove = async (item: Item) => {
     if (!window.confirm(`Remove "${item.category}" (${taka(item.amount)})?`)) return;
     try {
@@ -115,7 +122,7 @@ function BudgetPage() {
           {b.segments.length > 0 && <Segments segments={b.segments} />}
 
           {b.access !== "segment" && (
-            <Lines title="Plan" empty="No planned lines yet. Start by listing what you expect to spend and raise." items={b.items.filter((i) => i.planned)} segments={b.segments} onRemove={canEdit ? remove : undefined} />
+            <Lines title="Plan" empty="No planned lines yet. Start by listing what you expect to spend and raise." items={b.items.filter((i) => i.planned)} segments={b.segments} onRemove={canEdit ? remove : undefined} onEdit={canEdit ? edit : undefined} />
           )}
           <Lines
             title={b.access === "segment" ? "Spending" : "Actual income and spending"}
@@ -123,11 +130,23 @@ function BudgetPage() {
             items={b.items.filter((i) => !i.planned)}
             segments={b.segments}
             onRemove={canEdit ? remove : undefined}
+            onEdit={canEdit ? edit : undefined}
             showSegment={b.access !== "segment"}
             registrations={b.registrations}
           />
 
-          {canEdit && <AddLine budget={b} onAdded={refresh} />}
+          {canEdit && (
+            <LineForm
+              key={editing?.id ?? "new"}
+              budget={b}
+              editing={editing}
+              onDone={async () => {
+                setEditing(null);
+                await refresh();
+              }}
+              onCancel={() => setEditing(null)}
+            />
+          )}
         </>
       )}
     </div>
@@ -247,6 +266,7 @@ function Lines({
   items,
   segments,
   onRemove,
+  onEdit,
   showSegment = true,
   registrations = null,
 }: {
@@ -257,6 +277,7 @@ function Lines({
   items: Item[];
   segments: SegmentShare[];
   onRemove: ((item: Item) => void) | undefined;
+  onEdit?: ((item: Item) => void) | undefined;
 }) {
   return (
     <section className="mt-6">
@@ -301,6 +322,17 @@ function Lines({
               </span>
               <span className="flex shrink-0 items-center gap-1">
                 <span className="font-medium tabular-nums">{taka(item.amount)}</span>
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${item.category}`}
+                    className="size-11 text-muted-foreground hover:text-brand-blue"
+                    onClick={() => onEdit(item)}
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                )}
                 {onRemove && (
                   <Button
                     variant="ghost"
@@ -321,14 +353,25 @@ function Lines({
   );
 }
 
-function AddLine({ budget: b, onAdded }: { budget: Budget; onAdded: () => Promise<unknown> }) {
+/** Adds a line, or with `editing` changes that line (same fields, saved with PUT). */
+function LineForm({
+  budget: b,
+  editing,
+  onDone,
+  onCancel,
+}: {
+  budget: Budget;
+  editing: Item | null;
+  onDone: () => Promise<unknown>;
+  onCancel: () => void;
+}) {
   const head = b.access === "segment";
-  const [planned, setPlanned] = useState(false);
-  const [type, setType] = useState<BudgetType>("expense");
-  const [segmentId, setSegmentId] = useState<number | null>(head ? b.headOf : null);
-  const [category, setCategory] = useState("");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
+  const [planned, setPlanned] = useState(editing?.planned ?? false);
+  const [type, setType] = useState<BudgetType>(editing?.type ?? "expense");
+  const [segmentId, setSegmentId] = useState<number | null>(editing ? editing.segmentId : head ? b.headOf : null);
+  const [category, setCategory] = useState(editing?.category ?? "");
+  const [amount, setAmount] = useState(editing ? String(editing.amount) : "");
+  const [note, setNote] = useState(editing?.note ?? "");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const segmentAllowed = !planned && type === "expense";
@@ -338,21 +381,27 @@ function AddLine({ budget: b, onAdded }: { budget: Budget; onAdded: () => Promis
     setBusy(true);
     setErrors({});
     try {
-      await api(`/events/${b.event.id}/budget`, "POST", {
+      const body = {
         planned,
         type,
         segmentId: segmentAllowed ? segmentId : null,
         category,
         amount: Number(amount),
         note,
-      });
-      setCategory("");
-      setAmount("");
-      setNote("");
-      await onAdded();
+      };
+      if (editing) {
+        await api(`/events/${b.event.id}/budget/${editing.id}`, "PUT", body);
+        toast.success("Line updated");
+      } else {
+        await api(`/events/${b.event.id}/budget`, "POST", body);
+        setCategory("");
+        setAmount("");
+        setNote("");
+      }
+      await onDone();
     } catch (err) {
       setErrors(fieldErrors(err));
-      toast.error(err instanceof ApiError ? err.message : "Could not add");
+      toast.error(err instanceof ApiError ? err.message : editing ? "Could not save" : "Could not add");
     } finally {
       setBusy(false);
     }
@@ -362,8 +411,10 @@ function AddLine({ budget: b, onAdded }: { budget: Budget; onAdded: () => Promis
   const categories = [...new Set(b.items.map((i) => i.category))];
 
   return (
-    <form onSubmit={submit} className="mt-6 rounded-lg border p-4">
-      <h2 className="text-sm font-medium">{head ? "Record spending" : "Add a line"}</h2>
+    <form id="budget-line-form" onSubmit={submit} className={cn("mt-6 rounded-lg border p-4", editing && "border-brand-blue")}>
+      <h2 className="text-sm font-medium">
+        {editing ? `Edit line: ${editing.category}` : head ? "Record spending" : "Add a line"}
+      </h2>
       {!head && (
         <div className="mt-3 inline-flex rounded-md border p-0.5" role="radiogroup" aria-label="Plan or actual">
           {[
@@ -458,8 +509,14 @@ function AddLine({ budget: b, onAdded }: { budget: Budget; onAdded: () => Promis
           <Label htmlFor="b-note">Note (optional)</Label>
           <Input id="b-note" maxLength={300} placeholder="e.g. Paid to Hotel Amir, receipt #12" value={note} onChange={(e) => setNote(e.target.value)} className="h-11" />
         </div>
+        {editing && (
+          <Button type="button" variant="outline" onClick={onCancel} className="h-11 rounded-md">
+            Cancel
+          </Button>
+        )}
         <Button type="submit" disabled={busy} className="h-11 rounded-md">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />} Add
+          {busy ? <Loader2 className="size-4 animate-spin" /> : editing ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+          {editing ? "Save changes" : "Add"}
         </Button>
       </div>
     </form>

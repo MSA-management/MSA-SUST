@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { SESSIONS, sessionSchema } from './sessions.js';
 
 describe('academic sessions', () => {
-  it('runs from 2028-29 down to 1990-91', () => {
+  it('runs from 2028-29 down to 1991-92', () => {
     expect(SESSIONS[0]).toBe('2028-29');
-    expect(SESSIONS.at(-1)).toBe('1990-91');
+    expect(SESSIONS.at(-1)).toBe('1991-92');
     expect(SESSIONS).toContain('1999-00');
-    expect(SESSIONS).toHaveLength(39);
+    expect(SESSIONS).toHaveLength(38);
   });
 
   it('accepts only listed sessions', () => {
