@@ -102,6 +102,7 @@ export function SiteHeader() {
 
           {user ? (
             <ProfileButton
+              username={user.username}
               photoUrl={user.photoUrl}
               name={user.fullName}
               incomplete={isMember && missingProfileFields(user).length > 0}
@@ -197,14 +198,16 @@ function useSignOut() {
 }
 
 /**
- * The member's photo; opens a menu with their profile and Sign out. A dashed ring around the
+ * The member's photo; opens a menu with View profile (their public page, which has Edit) and Log out. A dashed ring around the
  * photo means the profile is incomplete (photo, bio, profession or address missing).
  */
 function ProfileButton({
+  username,
   photoUrl,
   name,
   incomplete,
 }: {
+  username: string;
   photoUrl: string | null;
   name: string;
   incomplete: boolean;
@@ -234,7 +237,7 @@ function ProfileButton({
         <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
-          <Link to="/profile">
+          <Link to="/directory/$username" params={{ username }}>
             <UserIcon className="size-4" /> View profile
           </Link>
         </DropdownMenuItem>
