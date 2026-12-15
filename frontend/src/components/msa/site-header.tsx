@@ -20,18 +20,17 @@ import { avatarFor } from "@/lib/msa-data";
 import { cn } from "@/lib/utils";
 import { FEATURES } from "@/lib/features";
 
+/** Main links; Achievements shows while its module is switched on. */
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/directory", label: "Directory" },
   { to: "/events", label: "Events" },
   { to: "/committee", label: "Committee" },
+  ...(FEATURES.posts ? ([{ to: "/achievements", label: "Achievements" }] as const) : []),
 ] as const;
 
 /** Less-used pages, grouped under "More" so the bar stays light. Hidden while switched off. */
-const MORE = [
-  ...(FEATURES.posts ? ([{ to: "/achievements", label: "Achievements" }] as const) : []),
-  ...(FEATURES.posts && FEATURES.blogs ? ([{ to: "/blogs", label: "Blogs" }] as const) : []),
-];
+const MORE = [...(FEATURES.posts && FEATURES.blogs ? ([{ to: "/blogs", label: "Blogs" }] as const) : [])];
 
 const linkClass = "text-sm font-medium transition-colors";
 const active = { className: "text-brand-blue" };
@@ -147,7 +146,7 @@ export function SiteHeader() {
                 }}
                 className="flex min-h-11 items-center gap-2 text-sm font-medium text-brand-red"
               >
-                <LogOut className="size-4" /> Sign out
+                <LogOut className="size-4" /> Log out
               </button>
             )}
             <div className="flex items-center justify-between pt-2 sm:hidden">
@@ -189,10 +188,10 @@ function useSignOut() {
   return async () => {
     try {
       await logout();
-      toast.success("Signed out");
+      toast.success("Logged out");
       navigate({ to: "/" });
     } catch {
-      toast.error("Could not sign out. Try again.");
+      toast.error("Could not log out. Try again.");
     }
   };
 }
@@ -236,7 +235,7 @@ function ProfileButton({
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
           <Link to="/profile">
-            <UserIcon className="size-4" /> {incomplete ? "Complete your profile" : "My profile"}
+            <UserIcon className="size-4" /> View profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -244,7 +243,7 @@ function ProfileButton({
           onSelect={() => void signOut()}
           className="min-h-10 cursor-pointer text-brand-red focus:text-brand-red"
         >
-          <LogOut className="size-4" /> Sign out
+          <LogOut className="size-4" /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -18,7 +18,12 @@ export function CommitteeView({ committee: c }: { committee: CommitteeDetail }) 
   return (
     <>
       <StaffBar committee={c} isAdmin={isAdmin} isModerator={user?.role === "moderator"} />
-      {c.members.length === 0 ? null : (
+      {c.members.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed p-10 text-center">
+          <p className="font-medium">No data yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">The members of the {c.name} committee haven't been added yet.</p>
+        </div>
+      ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {c.members.map((m, i) => (
             <motion.article key={m.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}

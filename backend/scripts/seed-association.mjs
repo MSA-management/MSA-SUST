@@ -283,6 +283,14 @@ for (const [i, [name, code, session, post, tel]] of COMMITTEE.entries()) {
     added++;
   }
 }
+// The previous committee, listed in the session dropdown; its members are not known yet
+// (the page shows "No data yet").
+await db.query(
+  `insert into committee_session (name, start_year, end_year, is_current, status, created_by, approved_by)
+   select '2025-26', 2025, 2026, false, 'approved', $1, $2
+   where not exists (select 1 from committee_session where name = '2025-26')`,
+  [await staffId('moderator'), await staffId('admin')],
+);
 await db.query('commit');
 console.log(`Committee 2026-27: ${added} added, ${COMMITTEE.length} in all (current, approved)`);
 
